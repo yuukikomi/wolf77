@@ -1,3 +1,118 @@
+function ink(src,x,y){
+let i=(Math.floor(y*src.height/1536)*src.width+Math.floor(x*src.width/707))*4
+return Math.min(src.data[i],src.data[i+1],src.data[i+2])
+}
+function feature(src,x,y,w,h,cols,rows,cut=90){
+let out=Array(cols*rows).fill(0)
+for(let j=0;j<h;j++)for(let i=0;i<w;i++)out[Math.floor(j*rows/h)*cols+Math.floor(i*cols/w)]+=Math.max(0,ink(src,x+i,y+j)-cut)
+let norm=Math.hypot(...out)||1
+return out.map(a=>a/norm)}
+function getRole(src,i){
+let x=154+(i%4)*121,y=Math.round(343+Math.floor(i/4)*158.7)+132
+return feature(src,x-13,y-4,27,10,14,5,90)}
+function badge(src,i){
+let x=155+i%4*121,y=Math.round(343+Math.floor(i/4)*158.7)
+return feature(src,x-9,y+63,19,10,12,6,108)}
+function underlines(src,rect){
+let [x,y,w,h]=rect,marks=[]
+for(let j=y+10;j<y+h;j++){
+let start=0
+for(let i=x;i<x+w;i++){
+if(ink(src,i,j)>140){if(!start)start=i}
+else {if(start&&i-start>=25&&i-start<32&&!marks.some(m=>Math.abs(m.y-j)<3&&Math.abs(m.x-start)<3))marks.push({x:start,y:j});start=0}
+}}
+return marks.map(m=>feature(src,m.x,m.y-14,28,13,10,5,90))}
+
+const jobWeights=[[0.04,0.035,0.041,0.056,0.035,0.075,0.006,0.075,0.007,0.002,0.047,0.072,0.063,0.037,0.138,-0.051,-0.152,0.152,0.297,-0.049,0.094,0.44,0.566,0.103,0.443,-0.113,0.017,0.03,0.04,-0.371,-0.523,0.782,0.11,0.139,0.366,0.41,0.471,-0.116,0.187,-0.347,-0.152,0.013,0.047,-0.192,-0.421,0.379,0.987,-0.684,-0.232,-0.087,0.211,1.085,-0.679,0.077,-0.038,0.031,0.034,-0.069,-0.104,0.248,-0.357,-0.755,0.371,0.096,-0.41,-0.32,-0.534,0.165,0.01,0.039],[-0.017,-0.015,-0.018,-0.025,-0.016,-0.033,-0.003,-0.033,-0.003,-0.001,-0.021,-0.031,-0.027,-0.016,-0.079,-0.052,-0.087,-0.255,-0.209,-0.197,-0.182,-0.193,-0.521,-0.388,-0.199,-0.091,-0.081,-0.046,-0.049,-0.048,-0.051,-0.204,-0.117,-0.206,-0.49,0.047,0.325,0.127,0.135,-0.109,-0.11,-0.036,-0.042,-0.057,-0.053,0.075,-0.355,0.084,0.379,0.014,-0.369,0.13,1.128,-0.176,-0.093,-0.023,-0.043,-0.049,-0.076,0.137,0.382,-0.178,0.0,0.09,0.587,-0.381,1.071,-0.153,-0.049,-0.018],[-0.014,-0.012,-0.014,-0.019,-0.012,-0.025,-0.002,-0.025,-0.003,-0.001,-0.016,-0.024,-0.021,-0.012,0.015,-0.026,0.064,0.039,0.021,0.206,0.061,-0.261,0.132,0.307,-0.213,0.12,0.078,0.049,0.047,0.073,0.11,-0.344,0.517,0.314,0.341,-0.245,-0.727,0.22,-0.189,0.225,0.193,0.035,0.017,0.111,-0.011,-0.073,-0.195,0.77,-0.232,0.285,0.367,-0.77,-0.463,0.106,0.098,0.003,0.006,0.023,-0.076,-0.58,0.003,1.167,-0.177,0.101,0.149,1.007,-0.372,0.003,-0.006,-0.009],[-0.016,-0.014,-0.017,-0.023,-0.014,-0.031,-0.003,-0.032,-0.003,-0.001,-0.02,-0.03,-0.027,-0.016,-0.129,0.141,0.243,0.074,0.021,0.029,0.009,0.008,-0.102,0.069,0.038,0.094,0.006,-0.052,-0.058,0.424,0.66,0.191,-0.338,-0.042,0.06,0.069,-0.042,-0.057,0.073,0.356,0.178,-0.024,-0.041,0.184,0.702,0.025,-0.228,0.165,0.177,0.027,-0.07,-0.107,0.161,0.037,0.119,-0.025,-0.007,0.13,0.368,0.346,0.344,-0.096,-0.108,-0.184,-0.02,-0.099,0.024,-0.018,0.092,-0.026]]
+
+const badgeWeights=[[0.098,0.329,-0.01,0.041,0.239,0.136,-0.155,0.357,-0.202,-0.534,-0.135,0.181,0.088,-0.203,0.052,-0.151,0.509,0.268,0.297,0.774,0.953,0.523,0.489,0.207,0.19,-0.175,-0.246,0.124,0.352,0.136,0.149,-0.078,-0.207,-0.167,-0.054,0.087,0.346,-0.198,-0.709,0.107,0.2,0.337,0.492,0.007,0.824,0.385,0.384,0.169,-0.3,-0.153,-0.004,-0.362,-0.274,0.201,0.275,-0.236,-0.305,0.247,0.26,0.044,0.019,0.029,0.005,0.009,0.009,0.022,0.03,0.013,0.069,0.024,0.062,0.015],[0.116,-0.199,-0.008,-0.123,-0.046,-0.024,0.348,0.06,0.263,0.247,0.003,0.01,0.329,0.204,-0.011,0.356,-0.141,-0.007,-0.432,-0.301,0.287,-0.158,-0.031,0.033,0.0,-0.016,0.024,-0.112,-0.073,-0.031,-0.084,0.191,0.14,0.002,-0.048,-0.011,0.081,-0.066,0.171,-0.324,-0.138,-0.053,-0.228,0.075,0.046,-0.191,-0.056,-0.001,0.334,0.085,0.326,0.572,0.173,-0.005,-0.067,0.217,0.095,-0.044,-0.091,0.013,-0.005,-0.009,-0.002,-0.003,-0.003,-0.007,-0.009,-0.004,-0.022,-0.008,-0.022,-0.006],[-0.021,0.167,0.196,0.148,-0.182,-0.043,-0.024,0.039,0.351,-0.062,0.081,-0.11,-0.182,0.688,0.003,0.047,-0.149,-0.043,0.229,0.072,-0.496,-0.468,-0.037,-0.154,-0.067,0.475,0.264,-0.005,-0.106,-0.005,-0.187,-0.281,-0.048,-0.116,-0.211,-0.024,-0.02,0.41,0.209,-0.32,-0.215,0.013,0.188,-0.045,-0.554,0.275,-0.109,-0.075,0.174,0.347,-0.004,-0.249,0.334,-0.094,-0.132,0.16,-0.143,-0.013,0.332,-0.034,0.008,0.012,0.0,0.003,0.003,0.005,0.011,0.003,0.024,0.008,0.014,0.004],[-0.01,-0.131,-0.148,0.018,0.039,-0.024,-0.033,-0.348,-0.114,0.501,0.257,0.02,0.043,-0.337,0.032,0.145,-0.083,-0.058,0.142,-0.554,-0.435,0.178,-0.162,0.08,-0.022,-0.103,0.013,0.079,-0.056,-0.079,0.282,0.243,0.37,0.383,0.436,-0.033,-0.182,0.139,0.466,0.81,0.231,-0.174,-0.225,0.021,-0.039,-0.364,-0.127,-0.016,-0.032,-0.172,-0.226,0.259,-0.141,0.016,0.054,-0.067,0.409,-0.13,-0.399,0.037,-0.02,-0.028,-0.004,-0.006,-0.01,-0.022,-0.03,-0.013,-0.07,-0.025,-0.054,-0.014]]
+
+const wordWeights=[[0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.115,0.032,0.325,0.101,-0.042,0.029,0.083,0.034,0.07,0.0,0.323,0.215,0.462,0.125,0.089,-0.586,-0.196,0.49,-0.319,0.0,-0.298,-0.409,-0.32,-0.33,-0.033,0.004,0.415,0.312,0.225,-0.013,0.274,-0.087,-0.086,0.222,0.0,-0.471,-0.164,0.265,-0.146,-0.031,0.013,-0.004,-0.037,0.222,-0.039,-0.264,0.365,-0.193,-0.171,-0.036],[0.08,0.197,-0.182,0.093,-0.053,0.241,-0.014,0.01,0.01,0.0,0.131,0.436,-0.292,0.186,-0.029,0.293,0.762,0.215,0.387,0.0,0.236,0.273,0.136,0.038,-0.045,-0.411,-0.102,-0.188,0.021,0.011,0.014,-0.018,-0.311,-0.152,0.0,0.16,0.653,-0.235,0.507,0.108,0.211,0.075,-0.176,-0.019,-0.049,-0.097,0.301,-0.015,0.597,0.124],[-0.049,-0.013,0.073,-0.04,0.102,-0.182,0.082,0.148,0.136,0.0,-0.291,-0.35,0.082,-0.112,-0.048,0.439,-0.473,-0.506,0.057,0.0,0.178,0.27,0.314,0.406,0.084,0.573,-0.165,0.093,-0.07,0.029,-0.097,0.322,0.606,0.174,0.0,0.424,-0.414,0.099,-0.307,-0.066,-0.065,0.074,0.354,-0.034,0.095,0.417,-0.55,0.339,-0.361,-0.075]]
+// Local classifiers for small role labels, revealed name badges and underlined references.
+// No solutions or seat assignments are stored in these weights.
+function classify(weights,vec,min){
+let scores=weights.map(row=>row.reduce((sum,v,i)=>sum+v*vec[i],0))
+let order=scores.map((_,i)=>i).sort((a,b)=>scores[b]-scores[a])
+let a=order[0],b=order[1]
+return scores[a]>=min&&scores[a]-scores[b]>.36?a:-1
+}
+function indexLabels(src,b){
+let jobs=[],names={},marks={}
+if(b.panels[0]?.rect[2]===105){
+for(let i=0;i<24;i++)jobs.push(['村民','巫師','僕從','魔術師'][classify(jobWeights,getRole(src,i),.64)]||'')
+for(let p of b.panels){
+let id=classify(badgeWeights,badge(src,p.i-1),.7)
+if(id>0)names[id]=names[id]===undefined?p.i:0
+marks[p.i]=underlines(src,p.rect).map(vec=>classify(wordWeights,vec,.72))
+}}
+return {jobs,names,marks}}
+function useImage(src,b,lines,k,progress,red){
+let index=indexLabels(src,b)
+save();s={n:24,cols:4,k,ids:{},clues:[],scan:{progress,red,notes:[],skipped:[],used:0}}
+discard();$('raw').value=$('roles').value=$('reading').textContent=$('error').textContent=''
+$('rule').selectedIndex=0
+for(let line of lines)s.ids[line.i]=line.red?1:-1
+for(let line of lines){
+if(line.red)continue
+seat=line.i
+let v=line.text.trim(),refs=[],note='',ok=true
+if(v==='美得可以下飯了'){s.scan.notes.push(addr(seat)+'　無身分線索');continue}
+let role=v.match(/巫師|魔術師|僕從|村民/)
+if(role){
+refs=index.jobs.flatMap((r,i)=>r===role[0]?[i+1]:[])
+ok=refs.length>0&&index.jobs.every(Boolean)
+}else if(/共同鄰居|但不是/.test(v)){
+let isPair=v.includes('共同鄰居')
+refs=(index.marks[seat]||[]).map(id=>index.names[id])
+ok=refs.length===(isPair?2:1)&&refs.every(Boolean)&&!refs.includes(seat)
+}
+$('roles').value=ok?refs.join(','):''
+let parsed=ok&&v?interpret(v):null
+// The exact column count stands independently of an unreadable exception.
+if(!parsed&&/^此[豎竪]列有\d+匹狼,但不是/.test(v)){
+let c=Number(v.match(/\d+/)[0])
+if(c<=s.n/s.cols){parsed=[{a:seat,r:0,t:group('整列'),o:0,c}];s.scan.skipped.push(addr(seat)+' 的排除人名')}
+}
+if(!parsed){s.scan.skipped.push(addr(seat));continue}
+s.clues.push(...parsed)
+s.scan.used++
+s.scan.notes.push(addr(seat)+'　'+v+(refs.length&&ok?' → '+addresses(refs):''))
+}
+$('roles').value='';seat=1
+$('status').textContent='已讀取 '+progress+'　·　剩 '+(k-red)+' 狼　·　總共 '+k+' 狼'
+$('found').replaceChildren()
+$('details77').open=false
+$('tool77').hidden=false
+render()
+}
+function updateTop(total,wolves,good,hits){
+let panel=$('decision'),scan=s.scan,marked=Object.keys(s.ids).length
+panel.replaceChildren()
+let add=(tag,txt,cls='')=>{let el=document.createElement(tag);el.className=cls;el.textContent=txt;panel.append(el)}
+if(!marked&&!s.clues.length){
+add('p','選擇完整遊戲截圖後，自動標記翻牌並找出下一步。')
+$('result').textContent='等待截圖或線索'
+return}
+if(!total){add('h2','線索互相矛盾，暫停推薦');add('p','請重新截取完整畫面。可展開下方明細找出辨識錯誤。');return}
+let w=wolves.filter(i=>!s.ids[i]),g=good.filter(i=>!s.ids[i]),first=w[0]||g[0]
+add('div',first?'下一步　先選「'+(w.length?'狼人':'好人')+'」':'推理結果','kicker')
+add('h2',first?'點 '+addr(first)+'　'+(w.length?'狼人':'好人'):marked===s.n?'全部翻牌完成':'尚無可確定的新座位',first?(w.length?'wolfText':'safeText'):'')
+if(first)add('p','第 '+(Math.floor((first-1)/s.cols)+1)+' 排，從左邊數第 '+((first-1)%s.cols+1)+' 張。'+total.toLocaleString('en-US')+' 種符合條件的組合都一致。')
+else if(marked!==s.n)add('p','目前還有 '+total+' 種組合。取得新提示後再選下一張截圖。')
+add('div','新找到的狼人　'+(addresses(w)||'無'),'wolfText')
+add('div','新找到的好人　'+(addresses(g)||'無'),'safeText')
+if(scan){
+add('p','已套用 '+marked+' 張身分、'+s.clues.length+' 條條件。依已讀到的真話證詞推算。')
+if(scan.skipped.length)add('p','未能可靠讀取，已略過 '+scan.skipped.join('、')+'。','warn77')
+let notes=$('notes77');notes.replaceChildren()
+for(let line of scan.notes){let p=document.createElement('p');p.textContent=line;notes.append(p)}
+}
+if(first){let b=$('grid').children[first-1];if(b)b.classList.add('focus77')}
+}
+function processing77(message){
+$('decision').replaceChildren();$('notes77').replaceChildren()
+$('status').textContent=message;$('tool77').hidden=true
+}
 function addr(i){return s.cols===4?'ABCD'[(i-1)%4]+(1+Math.floor((i-1)/4)):String(i)}
 function addressNumber(i){return s.cols===4&&/^[A-D][1-6]$/i.test(i)?4*(Number(i[1])-1)+1+'ABCD'.indexOf(i[0].toUpperCase()):Number(i)}
 function addresses(numbers){return numbers.map(addr).join('、')}
@@ -10,7 +125,7 @@ const valid=v=>/^\d{1,2}\/24$/.test(v)&&parseInt(v)<=24
 if(!valid(progress))progress=await read([276,151,156,40],4)
 if(!valid(progress)||parseInt(progress)!==b.panels.length)progress=await read([298,151,112,40],3,210)
 if(!valid(progress)||parseInt(progress)!==b.panels.length)progress=await read([298,151,112,40],2,210)
-if(!valid(progress))return false
+if(!valid(progress)){processing77('無法確認進度，請選擇原始遊戲截圖。');return true}
 let k=await read([85,147,60,54],3),k2=await read([85,147,60,54],2)
 if(k!==k2||!/^\d+$/.test(k)){k=await read([85,147,60,54],4,200);k2=await read([85,147,60,54],4,215)}
 let remaining=k,red=b.panels.filter(p=>p.red).length,matching=parseInt(progress)===b.panels.length
@@ -20,6 +135,8 @@ if(j!==job)return true
 $('status').textContent='4 欄 × 6 排 ｜ '+progress+' ｜ '+(known?k+' 狼':'請手動核對狼數')+'。正在讀取證詞…'
 let lines=[]
 for(let p of b.panels){
+if(j!==job)return true
+$('status').textContent='自動分析中　'+(lines.length+1)+' / '+b.panels.length+' 張翻牌'
 if(p.red){lines.push({i:p.i,a:'紅色翻牌',z:'紅色翻牌',text:'狼人（紅牌，請核對）',red:true});continue}
 let small=p.rect[2]<120
 let a=await read(p.rect,small?2:3,small?110:165),z=await read(p.rect,2,small?135:165)
@@ -36,24 +153,8 @@ if(validRole(other)&&!validRole(text))text=other
 if(!text||other.includes('沒有狼人')&&!text.includes('沒有狼人'))text=other
 lines.push({i:p.i,a,z,text})}
 if(j!==job)return true
-$('status').textContent='進度 '+progress+' ｜ 24 人 ｜ '+(known?'剩 '+remaining+' 狼 ＋ 已翻 '+red+' 狼 ＝ 共 '+k+' 狼':'狼數待確認')+' ｜ 偵測到 '+lines.length+' 張翻牌。請核對原圖。'
-let box=$('found');box.replaceChildren()
-function apply(line){
-let change=s.n!==24||s.cols!==4||known&&s.k!==+k
-if(change&&(s.clues.length||Object.keys(s.ids).length)&&!confirm('版面或狼數不同，套用會開新局。可按復原返回。'))return false
-if(change){save();s={n:24,k:known?+k:Math.min(s.k,24),cols:4,ids:{},clues:[]}}
-discard();$('roles').value='';$('reading').textContent='';seat=line?.i||1;render();$('raw').value=line?.text||''
-if(line){$('reading').textContent='辨識原文 ｜ '+line.a+(line.z!==line.a?' ／ '+line.z:'')
-parse()
-if(line.a!==line.z||line.a!==line.text)$('hint').textContent='⚠ 讀法有差異，請人工核對。'+$('hint').textContent}
-if(!known)$('status').textContent='狼數未能確認，請手動設定。'
-return true}
-if(!lines.length)button(box,'套用 24 人版面',()=>apply(null))
-for(let line of lines)button(box,'ABCD'[(line.i-1)%4]+(1+Math.floor((line.i-1)/4))+'　'+(line.text||'手動輸入')+(line.a===line.z&&line.text===line.a?'':' ⚠'),()=>apply(line))
-if(lines.length&&matching)button(box,'確認翻牌身分（'+red+' 狼、'+(lines.length-red)+' 好人）',()=>{if(!confirm('請核對紅牌狼人為 '+(lines.filter(l=>l.red).map(l=>'ABCD'[(l.i-1)%4]+(1+Math.floor((l.i-1)/4))).join('、')||'無')+'，其餘翻牌全為好人。確認套用嗎？'))return
-if(apply(null)){save();for(let l of lines)s.ids[l.i]=l.red?1:-1;render()}})
-if(known&&(!s.clues.length&&!Object.keys(s.ids).length||s.n===24&&s.cols===4&&s.k===+k))apply(lines[0])
-else $('status').textContent+=' 點選辨識結果套用。'
+if(!known){processing77('進度與翻牌不符或總狼數不明，無法安全推理。請使用未裁切的直式原圖。');return true}
+useImage(src,b,lines,k,progress,red)
 return true}
 const $=id=>document.getElementById(id),range=(a,b)=>Array.from({length:b-a+1},(_,i)=>i+a),num=id=>+$ (id).value
 function opts(id,a,b,x){$(id).innerHTML=range(a,b).map(i=>'<option>'+i+'</option>').join('');$(id).value=x}
@@ -62,7 +163,7 @@ function tab(i){document.querySelectorAll('main').forEach((m,j)=>m.hidden=i!==j)
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>tab(i))
 const fresh=()=>({n:24,cols:4,k:8,ids:{},clues:[]})
 let s=fresh(),history77=[],seat=1
-try{s=JSON.parse(localStorage.wolf77)||s}catch{}
+try{s=JSON.parse(localStorage.wolf77v3)||s}catch{}
 function save(){history77.push(JSON.stringify(s));if(history77.length>60)history77.shift()}
 function solve({n,k,ids,clues}){
 if(!clues.length){
@@ -89,22 +190,22 @@ if(!(yes&1<<i))visit(i+1,left,bits)
 if(!(no&1<<i))visit(i+1,left-1,bits|1<<i)}
 visit(1,k,0);return {hits,total,examples}}
 function render(){
-try{localStorage.wolf77=JSON.stringify(s)}catch{}
+try{localStorage.wolf77v3=JSON.stringify(s)}catch{}
 seat=Math.min(seat,s.n)
 opts('n',2,24,s.n);opts('cols',1,s.n,s.cols);opts('k',0,s.n,s.k);opts('speaker',1,s.n,seat);for(let i=1;i<=s.n;i++){let option=$('speaker').options[i-1];option.value=i;option.text=addr(i)}
 let {hits,total,examples}=solve(s),grid=$('grid'),wolves=[],good=[],next=0
 grid.innerHTML='';grid.style.gridTemplateColumns='repeat('+Math.min(s.cols,6)+',1fr)'
 if(s.cols>6){grid.style.gridTemplateColumns='repeat('+s.cols+', minmax(45px,1fr))';grid.style.overflowX='auto';grid.style.padding='5px'}else {grid.style.overflow='visible';grid.style.padding='0'}
 for(let i=1;i<=s.n;i++){
-let h=hits[i],state=total?(h===total?1:h===0?-1:0):s.ids[i]||0
+let blank=!s.clues.length&&!Object.keys(s.ids).length;let h=hits[i],state=total?(h===total?1:h===0?-1:0):s.ids[i]||0
 if(state===1)wolves.push(i);else if(state===-1)good.push(i);else if(!next||Math.abs(h-total/2)<Math.abs(hits[next]-total/2))next=i
 let b=button(grid,'',()=>{discard();seat=i;render()},'cell '+(state===1?'w':state?'g':'')+(seat===i?' chosen':''))
-b.innerHTML=addr(i)+(s.ids[i]?'◆':'')+'<span>'+(state===1?'狼人':state?'好人':!total?'待查':Math.max(1,Math.min(99,Math.round(h/total*100)))+'%')+'</span>'}
+b.innerHTML=addr(i)+(s.ids[i]?'◆':'')+'<span>'+(state===1?'狼人':state?'好人':!total||blank?'待查':Math.max(1,Math.min(99,Math.round(h/total*100)))+'%')+'</span>'}
 $('identity').innerHTML='<b>'+addr(seat)+' 號</b>'
 ;['未知','狼人','好人'].forEach((v,i)=>button($('identity'),v,()=>{save();if(i)s.ids[seat]=i===1?1:-1;else delete s.ids[seat];render()}))
-$('result').innerHTML=total?'<b>'+(total===1?'唯一解':'符合條件的組合有 '+total+' 種')+'</b><br>確定狼人　'+(addresses(wolves)||'無')+'<br>確定好人　'+(addresses(good)||'無')+(next?'<p>建議先查 '+addr(next)+' 號。格內數字為可能組合中的狼人占比。</p>':'')+(total>1&&total<=8?'<p>可能的狼群<br>'+examples.join('<br>')+'</p>':''):'線索互相矛盾，請核對狼數、已知身分及證詞真假。'
-let proof=$('proof');proof.innerHTML=''
-if(total){for(let i of [...wolves,...good]){let row=document.createElement('p');row.textContent=addr(i)+' 號'+(s.ids[i]?'（手動）':'')+' ｜ '+hits[i]+' 組為狼，'+(total-hits[i])+' 組為好人';proof.append(row)}
+$('result').innerHTML=total?'<b>'+(total===1?'唯一解':'符合條件的組合有 '+total+' 種')+'</b><br>確定狼人　'+(addresses(wolves)||'無')+'<br>確定好人　'+(addresses(good)||'無')+(next?'<p>黃色數字為符合條件的組合中，該座位是狼的比例。</p>':'')+(total>1&&total<=8?'<p>可能的狼群<br>'+examples.join('<br>')+'</p>':''):'線索互相矛盾，請核對狼數、已知身分及證詞真假。'
+updateTop(total,wolves,good,hits);let proof=$('proof');proof.innerHTML=''
+if(total){for(let i of [...wolves,...good]){let row=document.createElement('p');row.textContent=addr(i)+' 號'+(s.ids[i]?'（已標記）':'')+' ｜ '+hits[i]+' 組為狼，'+(total-hits[i])+' 組為好人';proof.append(row)}
 if(!proof.childElementCount)proof.textContent='目前沒有能確定的座位。'}
 else proof.textContent='目前無解，請先移除可疑線索。'
 $('log').innerHTML=s.clues.length?'':'<p>尚未加入證詞</p>'
@@ -213,18 +314,27 @@ let tmp=document.createElement('canvas'),scale=Math.min(1,2400/Math.max(w,h));tm
 try{
 worker??=Tesseract.createWorker('chi_tra',1,{workerPath:new URL('worker.min.js',location.href).href,corePath:new URL('tesseract-core-lstm.wasm.js',location.href).href,langPath:new URL('.',location.href).href.slice(0,-1),cacheMethod:'none',gzip:false,workerBlobURL:false})
 let timer;let engine=await Promise.race([worker,new Promise((_,reject)=>timer=setTimeout(reject,45000))]);clearTimeout(timer);if(j!==job)return;
-if(x===0&&y===0&&w===cv.width&&h===cv.height){let src=ctx.getImageData(0,0,w,h),b=scanBoard(src)
-if(b&&b.found===24&&await Promise.race([readBoard(engine,src,b,j),new Promise((_,reject)=>timer=setTimeout(reject,90000))])){clearTimeout(timer);return}clearTimeout(timer)}
+if(x===0&&y===0&&w===cv.width&&h===cv.height){let reader=document.createElement('canvas')
+if(Math.abs(w/h-707/1536)>.017){processing77('這張圖片的比例不支援自動定位，請選擇原始直式 4 × 6 遊戲截圖。');return}
+reader.width=707;reader.height=1536
+let rc=reader.getContext('2d');rc.drawImage(cv,0,0,707,1536)
+let src=rc.getImageData(0,0,707,1536),b=scanBoard(src)
+if(b&&b.found===24&&await Promise.race([readBoard(engine,src,b,j),new Promise((_,reject)=>timer=setTimeout(reject,90000))])){clearTimeout(timer);return}clearTimeout(timer);if(j===job)processing77('沒有辨識到完整的 24 張牌。請使用遊戲原圖，不要上傳輔助網站截圖。');return}
 let {data}=await Promise.race([engine.recognize(tmp),new Promise((_,reject)=>timer=setTimeout(reject,60000))]);clearTimeout(timer);if(j!==job)return
 $('raw').value=data.text.trim();$('status').textContent=data.text.trim()?'已讀取文字，請至證詞推理核對。':'未讀到文字，請框選一句或手動填寫。';parse()
-}catch{worker=null;if(j===job)job++;if(j===job-1)$('status').textContent='辨識無法啟動，請貼上文字或手動填寫。'}}
-$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;$('remove').click();let upload=++job;e.target.value='';let im=new Image();im.src=URL.createObjectURL(f);try{await im.decode();if(upload!==job)return;img=im;let scale=Math.min(1,3000/Math.max(img.width,img.height));cv.width=img.width*scale;cv.height=img.height*scale;cv.style.width='min(100%, '+(50*cv.width/cv.height)+'vh)';$('scan').hidden=false;$('all').click()}catch{$('status').textContent='圖片無法開啟，請改用 PNG 或 JPEG。'}finally{URL.revokeObjectURL(im.src)}}
-$('all').onclick=()=>{draw();recognize(0,0,cv.width,cv.height)}
+}catch{if(j!==job)return;worker=null;if(j===job){job++;processing77('辨識未完成，請檢查網路或重新選圖。')}}}
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;$('remove').click();processing77('正在載入圖片…');let upload=++job;e.target.value='';let im=new Image();im.src=URL.createObjectURL(f);try{await im.decode();if(upload!==job)return;img=im;let scale=Math.min(1,3000/Math.max(img.width,img.height));cv.width=img.width*scale;cv.height=img.height*scale;cv.style.width='min(100%, '+(50*cv.width/cv.height)+'vh)';$('scan').hidden=false;$('all').click()}catch{$('status').textContent='圖片無法開啟，請改用 PNG 或 JPEG。'}finally{URL.revokeObjectURL(im.src)}}
+$('all').onclick=()=>{processing77('正在開始辨識…');draw();recognize(0,0,cv.width,cv.height)}
 function point(e){let b=cv.getBoundingClientRect();return [Math.min(cv.width,Math.max(0,(e.clientX-b.left)*cv.width/b.width)),Math.min(cv.height,Math.max(0,(e.clientY-b.top)*cv.height/b.height))]}
 cv.onpointerdown=e=>{start=point(e);cv.setPointerCapture(e.pointerId)}
 cv.onpointermove=e=>{if(!start)return;draw();let [x,y]=point(e);ctx.strokeStyle='#bb7aff';ctx.lineWidth=6;ctx.strokeRect(...start,x-start[0],y-start[1])}
 cv.onpointercancel=()=>{start=null;if(img)draw()};cv.onpointerup=e=>{if(!start)return;let [x,y]=point(e),[a,b]=start;start=null;draw();if(Math.abs(x-a)>12&&Math.abs(y-b)>12)recognize(Math.min(x,a),Math.min(y,b),Math.abs(x-a),Math.abs(y-b))}
-$('remove').onclick=()=>{discard();$('roles').value='';$('reading').textContent='';$('found').replaceChildren();job++;start=null;img=null;cv.width=1;$('scan').hidden=true;$('raw').value=$('targets').value=$('status').textContent=''}
-function reset(d){save();$('remove').click();seat=1;s=d?{n:6,cols:3,k:2,ids:{1:-1,3:-1},clues:[{a:1,r:0,t:[2,3],o:0,c:1},{a:3,r:0,t:[4,5],o:0,c:0}]}:fresh();$('rule').selectedIndex=$('op').selectedIndex=0;$('op').onchange();$('count').value=1;$('error').textContent=$('hint').textContent='';tab(0);render()}
+$('remove').onclick=()=>{if($('tool77').hidden){$('tool77').hidden=false;render()}discard();$('roles').value='';$('reading').textContent='';$('found').replaceChildren();job++;start=null;img=null;cv.width=1;$('scan').hidden=true;$('raw').value=$('targets').value=$('status').textContent=''}
+function reset(d){$('tool77').hidden=false;$('notes77').replaceChildren();$('details77').open=false;save();$('remove').click();seat=1;s=d?{n:6,cols:3,k:2,ids:{1:-1,3:-1},clues:[{a:1,r:0,t:[2,3],o:0,c:1},{a:3,r:0,t:[4,5],o:0,c:0}]}:fresh();$('rule').selectedIndex=$('op').selectedIndex=0;$('op').onchange();$('count').value=1;$('error').textContent=$('hint').textContent='';tab(0);render()}
 $('demo').onclick=$('try').onclick=()=>reset(true);$('clearAll').onclick=()=>reset(false);render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{let cache=await caches.open('wolf-77-25');if(await cache.match('./app.js'))$('state').textContent='● 已快取'}).catch(()=>{})
+if('serviceWorker' in navigator){
+async function cacheStatus(){
+try{let c=await caches.open('wolf-77-30');if(await c.match('./app.js?v=30'))$('state').textContent='● 已快取'}catch{}}
+navigator.serviceWorker.addEventListener('controllerchange',cacheStatus)
+navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(cacheStatus).catch(()=>{})
+}
