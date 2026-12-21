@@ -102,6 +102,7 @@ else if(marked!==s.n)add('p','目前還有 '+total+' 種組合。取得新提示
 add('div','新找到的狼人　'+(addresses(w)||'無'),'wolfText')
 add('div','新找到的好人　'+(addresses(g)||'無'),'safeText')
 if(scan){
+if(scan.notes.some(n=>/在好人的[上下左右]方/.test(n)))add('p','方位按緊鄰一格推算。若關卡的「下方」包含整列，結果可能不同。','warn77')
 add('p','已套用 '+marked+' 張身分、'+s.clues.length+' 條條件。依已讀到的真話證詞推算。')
 if(scan.skipped.length)add('p','未能可靠讀取，已略過 '+scan.skipped.join('、')+'。','warn77')
 let notes=$('notes77');notes.replaceChildren()
@@ -120,12 +121,22 @@ function imagePart(src,rect,factor,t){
 let p=cropPixels(src,rect,factor,t),canvas=document.createElement('canvas');canvas.width=p.width;canvas.height=p.height;canvas.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0);return canvas}
 async function readBoard(engine,src,b,j){
 let read=async(rect,factor,t=165)=>{if(j!==job)throw Error('cancel');let r=await engine.recognize(imagePart(src,rect,factor,t),{tessedit_pageseg_mode:'6'});return r.data.text.replace(/\s/g,'')}
-let progress=await read([298,151,112,40],2,135)
-const valid=v=>/^\d{1,2}\/24$/.test(v)&&parseInt(v)<=24
-if(!valid(progress))progress=await read([276,151,156,40],4)
-if(!valid(progress)||parseInt(progress)!==b.panels.length)progress=await read([298,151,112,40],3,210)
-if(!valid(progress)||parseInt(progress)!==b.panels.length)progress=await read([298,151,112,40],2,210)
-if(!valid(progress)){processing77('無法確認進度，請選擇原始遊戲截圖。');return true}
+let expected=b.panels.length,bins=[]
+for(let y of [159,160,185,186,187,188]){
+let last=226
+for(let x=227;x<=480;x++){
+let p=(y*707+x)*4
+if(src.data[p]>=180&&src.data[p+1]>110&&src.data[p+2]<145)last=x}
+bins.push(Math.round((last-226)*24/254))}
+let barOK=expected>0&&bins.filter(i=>i===expected).length>=3
+const valid=v=>/^\d{1,2}\/24$/.test(v)&&parseInt(v)===expected
+let progress=await read([298,151,112,40],2,215)
+if(!valid(progress)&&!barOK){
+for(let [factor,light] of [[2,135],[3,210],[4,215],[2,210]]){
+progress=await read([298,151,112,40],factor,light)
+if(valid(progress))break}}
+if(!valid(progress)&&barOK)progress=expected+'/24'
+if(!valid(progress)){if(j===job)processing77('進度和實際翻牌數不一致。無法確定結果，請重選遊戲原圖。');return true}
 let k=await read([85,147,60,54],3),k2=await read([85,147,60,54],2)
 if(k!==k2||!/^\d+$/.test(k)){k=await read([85,147,60,54],4,200);k2=await read([85,147,60,54],4,215)}
 let remaining=k,red=b.panels.filter(p=>p.red).length,matching=parseInt(progress)===b.panels.length
@@ -142,11 +153,24 @@ let small=p.rect[2]<120
 let a=await read(p.rect,small?2:3,small?110:165),z=await read(p.rect,2,small?135:165)
 if(/^某個/.test(a)||/^某個/.test(z)){let third=await read(p.rect,2,165);if(/^某個橫行中沒有狼人$/.test(third))a=third}
 let text=cleanReading(a),other=cleanReading(z)
+if(/在好人的[上下左右]方$/.test(a)||/在好人的[上下左右]方$/.test(z)){
+let third=await read(p.rect,3,135)
+let phrase=[a,z,third].find(v=>/^狼人(魔術師|巫師|僕從|村民)在好人的[上下左右]方$/.test(v))
+if(phrase&&[a,z,third].filter(v=>v.slice(2)===phrase.slice(2)).length>=2)text=phrase
+}
 if(/^[A-D]列中的狼人位於[奇偶]數橫行$/.test(other))text=other
 if(/^我所在.列中有/.test(a)&&/^我所在.列中有/.test(z)){
 let extra=await read(p.rect,2,165)
 let a1=a.match(/^我所在.列中有(\d+)個.人$/),z1=other.match(/^我所在.列中有(\d+)個狼人$/)
 if(a1&&z1&&a1[1]===z1[1]&&extra.startsWith('我所在豎列中有'+a1[1]))text='我所在豎列中有'+a1[1]+'個狼人'
+}
+if(/^我所在.列中有/.test(a)&&!/^我所在豎列中有/.test(text)){
+let trial=cleanReading(await read(p.rect,3,105)),count=trial.match(/^我所在豎列中有(\d+)個狼人$/)
+if(count&&[a,z].every(v=>v.match(/列中有(\d+)/)?.[1]===count[1]))text=trial
+}
+if((a+z).includes('我最近的')&&!/^離我最近的(僕從|巫師|村民|魔術師)是好人$/.test(text)){
+let trial=await read(p.rect,2,120)
+if(/^離我最近的(僕從|巫師|村民|魔術師)是好人$/.test(trial)&&[a,z].some(v=>v.endsWith(trial.slice(1))))text=trial
 }
 const validRole=v=>/^(巫師|僕從|魔術師|村民)絕對不是狼(?:人)?$/.test(v)
 if(validRole(other)&&!validRole(text))text=other
@@ -223,6 +247,18 @@ return range(1,s.n).filter(i=>{let dx=(i-1)%s.cols-x,dy=Math.floor((i-1)/s.cols)
 return {角落:s.n%s.cols===0&&[1,s.cols,s.n-s.cols+1,s.n].includes(i),左:dx===-1&&!dy,右:dx===1&&!dy,上:dy===-1&&!dx,下:dy===1&&!dx,左上:dx===-1&&dy===-1,右上:dx===1&&dy===-1,左下:dx===-1&&dy===1,右下:dx===1&&dy===1,四鄰:Math.abs(dx)+Math.abs(dy)===1,八鄰:Math.max(Math.abs(dx),Math.abs(dy))===1,整排:!dy,整列:!dx,本人:i===seat}[key]})}
 function interpret(v){
 let line=v.normalize('NFKC').replace(/\s/g,'').replace(/[。.]$/,'')
+let relative=line.match(/^狼人(魔術師|巫師|僕從|村民)在好人的([上下左右])方$/)
+if(relative&&$('rule').selectedIndex===0){
+let people=$('roles').value.trim().split(/[,、，\s]+/).map(addressNumber)
+if(!people.length||people.some(i=>!Number.isInteger(i)||i<1||i>s.n)||new Set(people).size!==people.length)return null
+let restrictions=[{a:seat,r:0,t:people,o:1,c:1}]
+for(let i of people){
+let step={下:-s.cols,上:s.cols,左:1,右:-1}[relative[2]],other=i+step
+let outside=other<1||other>s.n||(/[左右]/.test(relative[2])&&Math.floor((i-1)/s.cols)!==Math.floor((other-1)/s.cols))
+restrictions.push(outside?{a:seat,r:0,t:[i],o:0,c:0}:{a:seat,r:0,t:[i,other],o:2,c:1})
+}
+return restrictions
+}
 let colCount=line.match(/^我所在[豎竪]列中有(\d+)(?:個|匹|名|隻)?狼人$/)
 if(colCount){let t=group('整列');return +colCount[1]<=t.length?[{a:seat,r:$('rule').selectedIndex,t,o:0,c:+colCount[1]}]:null}
 let parity=line.match(/^([A-D])列中的狼人位於([奇偶])數橫行$/)
@@ -334,7 +370,7 @@ function reset(d){$('tool77').hidden=false;$('notes77').replaceChildren();$('det
 $('demo').onclick=$('try').onclick=()=>reset(true);$('clearAll').onclick=()=>reset(false);render()
 if('serviceWorker' in navigator){
 async function cacheStatus(){
-try{let c=await caches.open('wolf-77-30');if(await c.match('./app.js?v=30'))$('state').textContent='● 已快取'}catch{}}
+try{let c=await caches.open('wolf-77-31');if(await c.match('./app.js?v=31'))$('state').textContent='● 已快取'}catch{}}
 navigator.serviceWorker.addEventListener('controllerchange',cacheStatus)
 navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(cacheStatus).catch(()=>{})
 }
