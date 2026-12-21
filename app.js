@@ -119,6 +119,79 @@ function addressNumber(i){return s.cols===4&&/^[A-D][1-6]$/i.test(i)?4*(Number(i
 function addresses(numbers){return numbers.map(addr).join('、')}
 function imagePart(src,rect,factor,t){
 let p=cropPixels(src,rect,factor,t),canvas=document.createElement('canvas');canvas.width=p.width;canvas.height=p.height;canvas.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0);return canvas}
+function dailyCells(src){
+let cells=[],borders=0
+for(let i=0;i<42;i++){
+let x=Math.round(7.4+i%6*116.6),y=246+Math.floor(i/6)*153
+let pix=(dx,dy)=>4*((y+dy)*707+x+dx),data=src.data
+if([-2,-1,0,1,2,3].some(d=>{let a=0;for(let k=20;k<90;k+=3)a+=data[pix(k,d)+1];return a<24*45}))borders++
+let dark=0,flat=0,red=0
+for(let v=12;v<130;v++)for(let u=10;u<99;u++){
+let p=pix(u,v),r=data[p],g=data[p+1],b=data[p+2]
+if(g<90||g>207)flat++
+if(v>=72&&v<116&&r<65&&g<55&&b<78){dark++;if(r>b+15)red++}}
+cells.push({i,x,y,name:'ABCDEF'[i%6]+(1+Math.floor(i/6)),empty:flat<400,open:dark>1850,wolf:red>1350})}
+return borders>=39?cells:null
+}
+async function daily77(engine,src,cells,j){
+const active=cells.filter(p=>!p.empty),shown=active.filter(p=>p.open),known=shown.filter(p=>p.wolf)
+let read=async(rect,f,t)=>{if(j!==job)throw Error();return (await engine.recognize(imagePart(src,rect,f,t),{tessedit_pageseg_mode:'6'})).data.text.replace(/\s/g,'')}
+let digits=0,prev=false,lastStart=0
+for(let x=87;x<139;x++){let white=0
+for(let y=161;y<197;y++){let a=4*(y*707+x);if(src.data[a]>165&&src.data[a+1]>165&&src.data[a+2]>165)white++}
+if(white>=2&&!prev){digits++;lastStart=x};prev=white>=2}
+let seven=false;for(let y=165;y<174;y++){let width=0;for(let x=lastStart;x<139;x++)if(src.data[4*(y*707+x)+1]>165)width++;if(width>=13)seven=true}
+let progress=shown.length+'/'+active.length,k,verified=false,counts={}
+for(let [f,t] of [[3,165],[2,165],[4,210],[3,210],[2,130],[4,165],[3,135],[5,180],[2,115],[2,110],[2,105],[2,120]]){
+let str=await read([282,151,144,40],f,t);if(str===progress)verified=true
+let num=await read([87,161,52,36],f,t);if(seven&&num.endsWith('/'))num=num.slice(0,-1)+'7'
+if(num.length===digits&&/^\d{1,2}$/.test(num)&&(counts[num]=(counts[num]||0)+1)>=2)k=+num
+if(verified&&k!=null)break}
+if(j!==job)return
+if(!verified||k==null||k>active.length-shown.length){processing77('每日挑戰 ｜ 已定位 '+active.length+' 張牌、'+shown.length+' 張翻牌，無法確認進度或剩餘狼數。');return}
+let good=new Set(shown.filter(p=>!p.wolf)),bad=new Set(known),notes=[],skipped=[]
+for(let p of shown){
+if(j!==job)return
+if(p.wolf)continue
+$('status').textContent='每日挑戰 ｜ '+progress+'　讀取 '+p.name+' 證詞…'
+let line='',rule='',matches=[]
+for(let [f,t] of [[3,165],[2,145],[4,180],[3,115],[2,210]]){
+let v=await read([p.x+4,p.y+70,101,56],f,t)
+if(!line)line=v
+v=v.replace(/狠人/g,'狼人').replace(/[，。,.、]/g,'')
+if(/狼[人入]不在最/.test(v)&&/頂部或[者著]?底部/.test(v)&&!v.includes('橫行')){
+matches=[cells[p.i%6],cells[36+p.i%6]];rule='同欄最上與最下方不是狼';line=v;break}
+if(/狼[人入]不在最/.test(v)&&/左[邊边]或[者著]?最右./.test(v)&&!v.includes('豎列')){
+let a=p.i-p.i%6;matches=[cells[a],cells[a+5]];rule='同排最左與最右方不是狼';line=v;break}
+}
+if(!rule)skipped.push(p.name)
+for(let m of matches)if(!m.empty)good.add(m)
+notes.push(p.name+' ｜ '+(line||'無法讀取')+' ｜ '+(rule||'略過'))}
+if(j!==job)return
+let free=active.filter(p=>!good.has(p)&&!bad.has(p))
+if(k>free.length||known.some(p=>good.has(p))){processing77('每日挑戰 ｜ 線索互相矛盾，暫停推薦。');return}
+if(!k||k===free.length)free.forEach(p=>(k?bad:good).add(p))
+let ws=active.filter(p=>bad.has(p)&&!p.open),gs=active.filter(p=>good.has(p)&&!p.open)
+let names=arr=>arr.map(p=>p.name).join('、')||'無'
+let box=$('decision'),add=(tag,t,c='')=>{let a=document.createElement(tag);a.className=c;a.textContent=t;box.append(a);return a}
+box.replaceChildren()
+$('status').textContent='每日挑戰　'+progress+'　剩 '+k+' 狼　'+(42-active.length)+' 空格'
+let first=ws[0]||gs[0]
+add('h2',first?'點 '+first.name+'　'+(ws.length?'狼人':'好人'):shown.length===active.length?'全部翻牌完成':'還沒有可確定的新座位',first?(ws.length?'wolfText':'safeText'):'')
+add('div','新找到的狼人　'+names(ws),'wolfText')
+add('div','新找到的好人　'+names(gs),'safeText')
+let grid=add('section','','dailyGrid')
+for(let p of cells){
+let el=document.createElement('div'),state=p.empty?'空位':bad.has(p)?'狼人':good.has(p)?'好人':'待查'
+el.className=p.empty?'hole':bad.has(p)?'wolfText':good.has(p)?'safeText':''
+el.textContent=p.empty?'／':p.name+(p.open?'◆':'')
+let sub=document.createElement('small');sub.textContent=state;el.append(sub);grid.append(el)}
+add('p','◆ 已翻牌　／ 空位　｜　每日挑戰目前只解析橫排與直欄兩端排除證詞。')
+for(let line of notes){let el=document.createElement('p');el.textContent=line;$('notes77').append(el)}
+if(skipped.length)add('p','未能可靠讀取，已略過 '+skipped.join('、')+'。','warn77')
+add('p','已套用 '+shown.length+' 張身分、'+(notes.length-skipped.length)+' 條證詞。下一張截圖會重新計算。')
+}
+
 async function readBoard(engine,src,b,j){
 let read=async(rect,factor,t=165)=>{if(j!==job)throw Error('cancel');let r=await engine.recognize(imagePart(src,rect,factor,t),{tessedit_pageseg_mode:'6'});return r.data.text.replace(/\s/g,'')}
 let expected=b.panels.length,bins=[]
@@ -351,11 +424,12 @@ try{
 worker??=Tesseract.createWorker('chi_tra',1,{workerPath:new URL('worker.min.js',location.href).href,corePath:new URL('tesseract-core-lstm.wasm.js',location.href).href,langPath:new URL('.',location.href).href.slice(0,-1),cacheMethod:'none',gzip:false,workerBlobURL:false})
 let timer;let engine=await Promise.race([worker,new Promise((_,reject)=>timer=setTimeout(reject,45000))]);clearTimeout(timer);if(j!==job)return;
 if(x===0&&y===0&&w===cv.width&&h===cv.height){let reader=document.createElement('canvas')
-if(Math.abs(w/h-707/1536)>.017){processing77('這張圖片的比例不支援自動定位，請選擇原始直式 4 × 6 遊戲截圖。');return}
+if(Math.abs(w/h-707/1536)>.017){processing77('這張圖片的比例不支援自動定位，請選擇原始直式 遊戲截圖。');return}
 reader.width=707;reader.height=1536
 let rc=reader.getContext('2d');rc.drawImage(cv,0,0,707,1536)
 let src=rc.getImageData(0,0,707,1536),b=scanBoard(src)
-if(b&&b.found===24&&await Promise.race([readBoard(engine,src,b,j),new Promise((_,reject)=>timer=setTimeout(reject,90000))])){clearTimeout(timer);return}clearTimeout(timer);if(j===job)processing77('沒有辨識到完整的 24 張牌。請使用遊戲原圖，不要上傳輔助網站截圖。');return}
+let daily=dailyCells(src);if(daily){await daily77(engine,src,daily,j);return}
+if(b&&b.found===24&&await Promise.race([readBoard(engine,src,b,j),new Promise((_,reject)=>timer=setTimeout(reject,90000))])){clearTimeout(timer);return}clearTimeout(timer);if(j===job)processing77('沒有辨識到完整牌面，目前支援直式 4 × 6 和每日挑戰 6 × 7。');return}
 let {data}=await Promise.race([engine.recognize(tmp),new Promise((_,reject)=>timer=setTimeout(reject,60000))]);clearTimeout(timer);if(j!==job)return
 $('raw').value=data.text.trim();$('status').textContent=data.text.trim()?'已讀取文字，請至證詞推理核對。':'未讀到文字，請框選一句或手動填寫。';parse()
 }catch{if(j!==job)return;worker=null;if(j===job){job++;processing77('辨識未完成，請檢查網路或重新選圖。')}}}
@@ -370,7 +444,7 @@ function reset(d){$('tool77').hidden=false;$('notes77').replaceChildren();$('det
 $('demo').onclick=$('try').onclick=()=>reset(true);$('clearAll').onclick=()=>reset(false);render()
 if('serviceWorker' in navigator){
 async function cacheStatus(){
-try{let c=await caches.open('wolf-77-31');if(await c.match('./app.js?v=31'))$('state').textContent='● 已快取'}catch{}}
+try{let c=await caches.open('wolf-77-32');if(await c.match('./app.js?v=32'))$('state').textContent='● 已快取'}catch{}}
 navigator.serviceWorker.addEventListener('controllerchange',cacheStatus)
 navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(cacheStatus).catch(()=>{})
 }
