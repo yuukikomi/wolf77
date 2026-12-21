@@ -156,6 +156,9 @@ for(let line of scan.notes){let p=document.createElement('p');p.textContent=line
 if(first){let b=$('grid').children[first-1];if(b)b.classList.add('focus77')}
 }
 function processing77(message){
+if(/矛盾/.test(message))log34('CONFLICT')
+else if(/無法確認|不一致|無法安全/.test(message))log34('COUNT')
+else if(/未完成/.test(message))log34('OCR')
 $('decision').replaceChildren();$('notes77').replaceChildren()
 $('status').textContent=message;$('tool77').hidden=true
 }
@@ -164,7 +167,7 @@ function addressNumber(i){return s.cols===4&&/^[A-D][1-6]$/i.test(i)?4*(Number(i
 function addresses(numbers){return numbers.map(addr).join('、')}
 function imagePart(src,rect,factor,t){
 let p=cropPixels(src,rect,factor,t),canvas=document.createElement('canvas');canvas.width=p.width;canvas.height=p.height;canvas.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0);return canvas}
-const dailyRoles=[[0.014, 0.012, 0.004, 0.004, 0.008, 0.014, 0.007, 0.01, 0.008, 0.007, 0.0, 0.093, 0.057, 0.063, 0.14, 0.096, 0.076, 0.345, 0.111, 0.0, 0.0, 0.122, 0.094, 0.172, 0.115, 0.081, 0.245, 0.436, 0.208, 0.0, 0.0, 0.122, 0.14, 0.106, 0.223, 0.162, 0.115, 0.336, 0.074, 0.0, 0.0, 0.106, 0.061, 0.069, 0.15, 0.0, 0.221, 0.251, 0.212, 0.0], [0.028, 0.028, 0.031, 0.027, 0.028, 0.024, 0.027, 0.029, 0.029, 0.031, 0.0, 0.095, 0.211, 0.205, 0.172, 0.0, 0.0, 0.111, 0.0, 0.0, 0.0, 0.125, 0.188, 0.39, 0.315, 0.0, 0.003, 0.323, 0.0, 0.0, 0.0, 0.103, 0.222, 0.315, 0.214, 0.0, 0.186, 0.14, 0.077, 0.0, 0.0, 0.048, 0.161, 0.239, 0.203, 0.074, 0.098, 0.0, 0.199, 0.0], [0.03, 0.025, 0.027, 0.032, 0.028, 0.029, 0.029, 0.027, 0.033, 0.031, 0.0, 0.081, 0.29, 0.204, 0.256, 0.001, 0.0, 0.137, 0.0, 0.0, 0.0, 0.103, 0.362, 0.164, 0.161, 0.089, 0.226, 0.385, 0.214, 0.025, 0.0, 0.102, 0.288, 0.239, 0.189, 0.003, 0.0, 0.175, 0.0, 0.0, 0.0, 0.07, 0.198, 0.095, 0.17, 0.005, 0.045, 0.158, 0.04, 0.0], [0.018, 0.02, 0.018, 0.014, 0.02, 0.02, 0.014, 0.014, 0.013, 0.018, 0.013, 0.006, 0.179, 0.181, 0.159, 0.007, 0.161, 0.221, 0.116, 0.02, 0.01, 0.019, 0.25, 0.09, 0.28, 0.029, 0.264, 0.351, 0.216, 0.038, 0.011, 0.03, 0.197, 0.049, 0.189, 0.012, 0.239, 0.39, 0.135, 0.011, 0.012, 0.013, 0.04, 0.079, 0.158, 0.004, 0.14, 0.154, 0.212, 0.019], [0.019, 0.018, 0.018, 0.019, 0.018, 0.018, 0.016, 0.016, 0.016, 0.018, 0.014, 0.037, 0.229, 0.072, 0.233, 0.044, 0.205, 0.141, 0.208, 0.01, 0.014, 0.052, 0.393, 0.114, 0.253, 0.059, 0.222, 0.237, 0.132, 0.008, 0.014, 0.089, 0.272, 0.064, 0.184, 0.051, 0.224, 0.259, 0.168, 0.021, 0.014, 0.008, 0.119, 0.038, 0.168, 0.033, 0.223, 0.059, 0.216, 0.035]]
+const dailyRoles=[[0.0118, 0.0174, 0.0074, 0.0093, 0.0126, 0.0179, 0.0064, 0.0063, 0.0091, 0.0118, 0.0296, 0.0798, 0.0932, 0.1154, 0.1464, 0.0642, 0.0977, 0.2525, 0.0905, 0.0235, 0.0294, 0.1096, 0.061, 0.1701, 0.1536, 0.0939, 0.2386, 0.3768, 0.1698, 0.0209, 0.0291, 0.1113, 0.1813, 0.156, 0.2425, 0.1752, 0.1297, 0.3333, 0.1515, 0.0141, 0.0286, 0.1171, 0.1229, 0.1033, 0.2332, 0.0, 0.2369, 0.2602, 0.1612, 0.0158], [0.0484, 0.0465, 0.0456, 0.0404, 0.0408, 0.044, 0.0489, 0.0492, 0.0461, 0.0489, 0.066, 0.1005, 0.1813, 0.1716, 0.1545, 0.0541, 0.0525, 0.1096, 0.0707, 0.0705, 0.0699, 0.123, 0.1708, 0.3639, 0.2956, 0.0459, 0.0413, 0.2635, 0.0609, 0.0714, 0.074, 0.0972, 0.2132, 0.3148, 0.2226, 0.0452, 0.1474, 0.1556, 0.0765, 0.0747, 0.0723, 0.0639, 0.1715, 0.2716, 0.2299, 0.0738, 0.1276, 0.0291, 0.2014, 0.0502], [0.03, 0.025, 0.027, 0.032, 0.028, 0.029, 0.029, 0.027, 0.033, 0.031, 0.0, 0.081, 0.29, 0.204, 0.256, 0.001, 0.0, 0.137, 0.0, 0.0, 0.0, 0.103, 0.362, 0.164, 0.161, 0.089, 0.226, 0.385, 0.214, 0.025, 0.0, 0.102, 0.288, 0.239, 0.189, 0.003, 0.0, 0.175, 0.0, 0.0, 0.0, 0.07, 0.198, 0.095, 0.17, 0.005, 0.045, 0.158, 0.04, 0.0], [0.018, 0.02, 0.018, 0.014, 0.02, 0.02, 0.014, 0.014, 0.013, 0.018, 0.013, 0.006, 0.179, 0.181, 0.159, 0.007, 0.161, 0.221, 0.116, 0.02, 0.01, 0.019, 0.25, 0.09, 0.28, 0.029, 0.264, 0.351, 0.216, 0.038, 0.011, 0.03, 0.197, 0.049, 0.189, 0.012, 0.239, 0.39, 0.135, 0.011, 0.012, 0.013, 0.04, 0.079, 0.158, 0.004, 0.14, 0.154, 0.212, 0.019], [0.019, 0.018, 0.018, 0.019, 0.018, 0.018, 0.016, 0.016, 0.016, 0.018, 0.014, 0.037, 0.229, 0.072, 0.233, 0.044, 0.205, 0.141, 0.208, 0.01, 0.014, 0.052, 0.393, 0.114, 0.253, 0.059, 0.222, 0.237, 0.132, 0.008, 0.014, 0.089, 0.272, 0.064, 0.184, 0.051, 0.224, 0.259, 0.168, 0.021, 0.014, 0.008, 0.119, 0.038, 0.168, 0.033, 0.223, 0.059, 0.216, 0.035]]
 function dailyRole(src,p){
 let vec=[]
 for(let y=125;y<135;y+=2)for(let x=44;x<64;x+=2){
@@ -179,28 +182,90 @@ let [top,second]=[...scores].sort((a,b)=>b-a)
 return top>=.89&&top-second>.05?['囚徒','獵人','騎士','守衛','村民'][scores.indexOf(top)]:''
 }
 // Count compatible assignments without enumerating 2^37 boards.
-function countDaily(free,bad,k,eq,knights){
-let weight=p=>!eq?0:p.i%6===eq[0]?1:eq.includes(p.i%6)?-1:0
-let counts=new Map()
-function rec(i,left,balance,riders){
-if(left<0||left>free.length-i||riders<0)return 0
-if(i===free.length)return Number(!balance&&!left&&!riders)
-let key=[i,left,balance,riders].join(',')
-if(counts.has(key))return counts.get(key).count
-let p=free[i],next=[i+1,left-1,balance+weight(p),riders-Number(knights.has(p))]
-let stay=[i+1,left,balance,riders],wins=rec(...next),count=wins+rec(...stay)
-counts.set(key,{i,next,stay,wins,count,ways:0});return count}
-let start=[0,k,[...bad].reduce((n,p)=>n+weight(p),0),knights.size?1-[...bad].filter(p=>knights.has(p)).length:0]
-let total=rec(...start),hits=new Map(free.map(p=>[p,0]))
-if(total&&free.length){
-counts.get(start.join(',')).ways=1
-for(let s of [...counts.values()].sort((a,b)=>a.i-b.i)){
-if(!s.count||!s.ways)continue
-let p=free[s.i];hits.set(p,hits.get(p)+s.ways*s.wins)
-for(let next of [s.next,s.stay]){let t=counts.get(next.join(','));if(t)t.ways+=s.ways}
-}}
+// Exact linear constraints with a separate branch for each possible set of corner wolves.
+function countDaily(free,bad,k,eq,knights,extra,corner,active){
+const rows=[[k+bad.size,()=>1],...extra]
+if(eq)rows.push([0,p=>p.i%6===eq[0]?1:eq.includes(p.i%6)?-1:0])
+if(knights.size)rows.push([1,p=>+knights.has(p)])
+let total=0,hits=new Map(free.map(p=>[p,0]))
+function branch(rules){
+let init=rules.map(([n,f])=>n-[...bad].reduce((s,p)=>s+f(p),0))
+let order=free.map(p=>({p,w:rules.map(([,f])=>f(p))})).sort((a,b)=>b.w.filter(Boolean).length-a.w.filter(Boolean).length)
+let n=order.length,lo=[],hi=[],layers=order.map(()=>new Map())
+lo[n]=hi[n]=rules.map(()=>0)
+for(let i=n-1;i>=0;i--){
+lo[i]=order[i].w.map((v,t)=>lo[i+1][t]+Math.min(v,0))
+hi[i]=order[i].w.map((v,t)=>hi[i+1][t]+Math.max(v,0))}
+function solveAt(i,a){
+if(a.some((v,t)=>v<lo[i][t]||v>hi[i][t]))return null
+if(i===n)return {count:1,ways:0}
+let key=a.join(','),memo=layers[i]
+if(memo.has(key))return memo.get(key)
+let w=solveAt(i+1,a.map((v,t)=>v-order[i].w[t])),g=solveAt(i+1,a)
+let state={w,g,count:(w?.count||0)+(g?.count||0),ways:0}
+memo.set(key,state);return state}
+let root=solveAt(0,init)
+if(!root?.count)return
+total+=root.count;root.ways=1
+layers.forEach((layer,i)=>{let p=order[i].p
+for(let {w,g,ways} of layer.values()){
+if(w){hits.set(p,hits.get(p)+ways*w.count);w.ways+=ways}
+if(g)g.ways+=ways}})}
+if(!corner)branch(rows)
+else{
+let corners=active.filter(p=>[0,5,36,41].includes(p.i))
+for(let mask=0;mask<1<<corners.length;mask++){
+let wolves=corners.filter((p,i)=>mask&(1<<i))
+if(wolves.length!==corner[0])continue
+let rs=rows.slice()
+for(let c of corners){
+rs.push([+wolves.includes(c),p=>+(p===c)])
+if(wolves.includes(c)){
+let near=active.filter(p=>p!==c&&Math.abs(p.i%6-c.i%6)<=1&&Math.abs(Math.floor(p.i/6)-Math.floor(c.i/6))<=1)
+rs.push([near.length-corner[1],p=>+near.includes(p)])}}
+branch(rs)}}
 return {total,hits}}
-
+// Locate the dark progress track inside a larger screenshot and recover the game viewport.
+function frame34(canvas){
+let w=canvas.width,h=canvas.height,scale=Math.min(1,1250/w,2400/h)
+let a=document.createElement('canvas');a.width=Math.round(w*scale);a.height=Math.round(h*scale)
+let ctx=a.getContext('2d');ctx.drawImage(canvas,0,0,a.width,a.height)
+let data=ctx.getImageData(0,0,a.width,a.height).data,spans=[]
+for(let y=0;y<a.height*.58;y++){
+let start=-1
+for(let x=0;x<a.width;x++){
+let i=(y*a.width+x)*4
+if(data[i]<32&&data[i+1]<32&&data[i+2]<38){if(start<0)start=x;continue}
+if(start>=0&&x-start>Math.max(63,a.width*.12)&&x-start<a.width*.397&&Math.abs((x+start)/2-a.width/2)<a.width*.26)
+spans.push({x:start,y,w:x-start})
+start=-1}}
+let candidates=[]
+for(let s of spans){
+if(s.w<.21*a.width)continue
+let end=spans.find(t=>t.y-s.y>.155*s.w&&t.y-s.y<.2*s.w&&Math.abs(t.x-s.x)<3&&Math.abs(t.w-s.w)<4)
+if(!end)continue
+let factor=end.w/266,left=end.x-220*factor,top=end.y-195*factor
+if(candidates.some(c=>Math.abs(c.top-top)<5&&Math.abs(c.left-left)<5))continue
+candidates.push({left,top,factor})
+if(candidates.length>=10)break}
+return candidates.map(({left,top,factor})=>[left*w/a.width,top*h/a.height,707*factor*w/a.width,1536*factor*h/a.height])}
+async function visible34(engine,tmp,j){
+processing77('找不到完整牌面，正在辨識畫面中可見的文字…')
+let result=await engine.recognize(tmp,{tessedit_pageseg_mode:'11'})
+if(j!==job)return
+let text=result.data.text.trim().replace(/\s+/g,' ')
+if(tmp.width>tmp.height&&tmp.width<1400){
+let c=tmp.getContext('2d'),im=c.getImageData(0,0,tmp.width,tmp.height),data=im.data
+if(data[0]+data[1]+data[2]<300){
+for(let i=0;i<data.length;i+=4)data[i]=data[i+1]=data[i+2]=data[i]+data[i+1]+data[i+2]>450?0:255
+c.putImageData(im,0,0)
+let cleaned=(await engine.recognize(tmp,{tessedit_pageseg_mode:'6'})).data.text.replace(/\s/g,'')
+if(j!==job)return
+if(cleaned.length>=4)text=cleaned}}
+$('raw').value=text
+$('status').textContent=text?'已擷取可見文字。牌面或進度不完整，暫停座位推理。':'這張圖沒有讀到清楚的文字。請保留上方進度條和完整牌面。'
+let el=document.createElement('p');el.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:16em;overflow:auto';el.textContent=text
+$('decision').replaceChildren(el)}
 function dailyCells(src){
 let cells=[],borders=0
 for(let i=0;i<42;i++){
@@ -223,39 +288,72 @@ for(let x=87;x<139;x++){let white=0
 for(let y=161;y<197;y++){let a=4*(y*707+x);if(src.data[a]>165&&src.data[a+1]>165&&src.data[a+2]>165)white++}
 if(white>=2&&!prev){digits++;lastStart=x};prev=white>=2}
 let seven=false;for(let y=165;y<174;y++){let width=0;for(let x=lastStart;x<139;x++)if(src.data[4*(y*707+x)+1]>165)width++;if(width>=13)seven=true}
-let progress=shown.length+'/'+active.length,k,verified=false,counts={}
+let bars=0
+for(let y of [159,160,161,186,187,188]){
+let last=226
+for(let x=227;x<=480;x++){let t=(y*707+x)*4
+if(src.data[t]>185&&src.data[t+1]>115&&src.data[t+2]<146)last=x}
+if(Math.round((last-226)*active.length/254)===shown.length)bars++}
+reportCells=active.length;let progress=shown.length+'/'+active.length,k,verified=false,counts={}
 for(let [f,t] of [[3,165],[2,165],[4,210],[3,210],[2,130],[4,165],[3,135],[5,180],[2,115],[2,110],[2,105],[2,120]]){
-let str=await read([282,151,144,40],f,t);if(str===progress)verified=true
+let str=await read([282,151,144,40],f,t);if(str===progress||bars>=4&&shown.length>0)verified=true
 let num=await read([87,161,52,36],f,t);if(seven&&num.endsWith('/'))num=num.slice(0,-1)+'7'
 if(num.length===digits&&/^\d{1,2}$/.test(num)&&(counts[num]=(counts[num]||0)+1)>=2)k=+num
 if(verified&&k!=null)break}
 if(j!==job)return
 if(!verified||k==null||k>active.length-shown.length){processing77('每日挑戰 ｜ 已定位 '+active.length+' 張牌、'+shown.length+' 張翻牌，無法確認進度或剩餘狼數。');return}
 let good=new Set(shown.filter(p=>!p.wolf)),bad=new Set(known),notes=[],skipped=[]
-let eq=null,knights=new Set()
-for(let p of active)p.role=dailyRole(src,p)
+let eq=null,knights=new Set(),extra=[],corner=null,conditional=null
+for(let p of active){
+p.role=dailyRole(src,p)
+let colors=[]
+for(let u=10;u<99;u+=3)for(let v=13;v<53;v+=3){let t=((p.y+v)*707+p.x+u)*4;colors.push(src.data[t]-src.data[t+1])}
+let mid=colors.sort((a,b)=>a-b)[Math.floor(colors.length/2)]
+p.sex=mid>13?-1:mid< -9?1:0}
 for(let p of shown){
 if(j!==job)return
-if(p.wolf)continue
+let reads=[]
 $('status').textContent='每日挑戰 ｜ '+progress+'　讀取 '+p.name+' 證詞…'
 let line='',rule='',matches=[]
 for(let [f,t] of [[3,165],[2,145],[4,180],[3,115],[2,210]]){
 let v=await read([p.x+4,p.y+70,101,56],f,t)
 if(!line)line=v
 v=v.replace(/狠和?人/g,'狼人').replace(/[，。,.、]/g,'')
+reads.push(v)
+if(p.wolf){
+if(/有1匹[狼狠]混進了守衛的隊伍/.test(v)){
+let guards=active.filter(t=>t.role==='守衛')
+if(guards.length>=2){conditional={speaker:p,guards};line=v;rule='紅牌證詞，另行驗算';break}}
+continue}
+let gap=v.match(/第([1-7])行和([A-F]).的每對[空室].中間都有([1-6])\]?匹[狼狠]/)
+if(gap){
+let r=+gap[1]-1,c='ABCDEF'.indexOf(gap[2]),groups=[]
+for(let seq of [cells.filter(t=>Math.floor(t.i/6)===r),cells.filter(t=>t.i%6===c)]){
+let holes=seq.filter(t=>t.empty)
+if(holes.length===2)groups.push(seq.filter(t=>t.i>holes[0].i&&t.i<holes[1].i))}
+if(groups.length===2&&groups.every(g=>g.length>=+gap[3])){
+for(let g of groups)extra.push([+gap[3],t=>+g.includes(t)])
+rule=groups.map(g=>g.map(t=>t.name).join('、')).join(' 和 ')+' 各有 '+gap[3]+' 狼';line=v;break}}
+let gender=v.match(/^([A-F])\1?列中男狼人和女狼人.{0,3}數.相同/)
+if(gender){
+let group=active.filter(t=>t.name[0]===gender[1]&&!good.has(t))
+if(group.every(t=>t.sex)){
+extra.push([0,t=>group.includes(t)?t.sex:0]);rule=gender[1]+' 欄男狼與女狼同數';line=v;break}}
+let edge=v.match(/有([1-4])個角落的人是狼人.{1,6}有([0-3])個好人/)
+if(edge&&!corner){corner=[+edge[1],+edge[2]];rule=edge[1]+' 個角落是狼，每隻狼周圍（含斜角）有 '+edge[2]+' 名好人';line=v;break}
 if(/我什麼都不知道/.test(v)){rule='沒有額外線索';line=v;break}
 let left=v.match(/每個位於空格([左右])邊的都是好人/)
 if(left){
 let d=left[1]==='左'?-1:1
 matches=cells.filter(t=>t.empty&&t.i%6+d>=0&&t.i%6+d<6).map(t=>cells[t.i+d])
 rule='空格'+left[1]+'側相鄰座位都是好人';line=v;break}
-if(/囚徒他不是狼人/.test(v)){
+if(/囚徒他不是[狼獨]人/.test(v)){
 let prisoners=active.filter(t=>t.role==='囚徒')
-if(prisoners.length===1){matches=prisoners;rule='唯一囚徒是好人';line=v;break}}
+if(prisoners.length===1){matches=prisoners;rule=prisoners.length?'唯一囚徒是好人':'囚徒位置未確認，未加入條件';line=v;break}}
 if(/所有的獵人都是好人/.test(v)){
 let hunters=active.filter(t=>t.role==='獵人')
 if(hunters.length){matches=hunters;rule='獵人都是好人';line=v;break}}
-if(/有1匹[狼狠]混進了騎士隊伍中/.test(v)){
+if(/有1匹[狼狠][混泥濕]進了騎士隊伍中/.test(v)||reads.some(t=>/有1匹[狼狠][混泥濕]進了/.test(t))&&reads.some(t=>/進了騎士隊[全伍]中/.test(t))){
 let riders=active.filter(t=>t.role==='騎士')
 if(riders.length>=2){knights=new Set(riders);rule=riders.map(t=>t.name).join('、')+' 中有 1 狼';line=v;break}}
 let e=v.match(/列中的狼人數量等於([A-F])和([A-F])[行列]的.和/)
@@ -270,11 +368,22 @@ let a=p.i-p.i%6;matches=[cells[a],cells[a+5]];rule='同排最左與最右方不�
 if(!rule)skipped.push(p.name)
 if(matches.length)rule+=' '+matches.filter(t=>!t.empty).map(t=>t.name).join('、')
 for(let m of matches)if(!m.empty)good.add(m)
-notes.push(p.name+' ｜ '+(line||'無法讀取')+' ｜ '+(rule||'略過'))}
+notes.push(p.name+' ｜ '+(rule||'略過')+' ｜ 原始辨識：'+(line||'無法讀取'))}
 if(j!==job)return
 let free=active.filter(p=>!good.has(p)&&!bad.has(p))
 if(k>free.length||known.some(p=>good.has(p))){processing77('每日挑戰 ｜ 線索互相矛盾，暫停推薦。');return}
-let {total,hits}=countDaily(free,bad,k,eq,knights)
+let solveDaily=constraints=>countDaily(free,bad,k,eq,knights,constraints,corner,active)
+let {total,hits}=solveDaily(extra),branches=[]
+if(conditional){
+let {guards,speaker}=conditional
+let alt=solveDaily([...extra,[1,t=>+guards.includes(t)]])
+for(let truth of [true,false]){
+let size=truth?alt.total:total-alt.total
+let wolves=[],safe=[]
+if(size)for(let t of free){
+let h=truth?alt.hits.get(t):hits.get(t)-alt.hits.get(t)
+if(h===size)wolves.push(t.name);if(!h)safe.push(t.name)}
+branches.push((truth?'若為真':'若為假')+'（'+size+' 組）'+(size?'　狼 '+(wolves.join('、')||'未定')+'　好人 '+(safe.join('、')||'未定'):'不符合其他條件'))}}
 if(!total){processing77('每日挑戰 ｜ 證詞與狼數矛盾，暫停推薦。');return}
 for(let [p,h] of hits){if(h===total)bad.add(p);if(!h)good.add(p)}
 let ws=active.filter(p=>bad.has(p)&&!p.open),gs=active.filter(p=>good.has(p)&&!p.open)
@@ -287,6 +396,10 @@ add('h2',first?'點 '+first.name+'　'+(ws.length?'狼人':'好人'):shown.lengt
 add('div','新找到的狼人　'+names(ws),'wolfText')
 add('div','新找到的好人　'+names(gs),'safeText')
 if(knights.size)add('p','騎士 '+[...knights].map(t=>t.name).join('、')+' 中有 1 狼。')
+if(corner)add('p','角落周圍按相鄰八格計算，空格不計入人數。')
+if(conditional){
+add('p',conditional.speaker.name+' 是狼，守衛證詞真假未定。以下分開試算，未列為確定身分。','warn77')
+for(let t of branches)add('p',t)}
 let grid=add('section','','dailyGrid')
 for(let p of cells){
 let el=document.createElement('div'),state=p.empty?'空位':bad.has(p)?'狼人':good.has(p)?'好人':'待查'
@@ -295,9 +408,9 @@ el.textContent=p.empty?'／':p.name+(p.open?'◆':'')
 let sub=document.createElement('small');sub.textContent=state;el.append(sub);grid.append(el)}
 add('p','◆ 已翻牌　／ 空位　｜　依已辨識的職業與證詞推算，未確定的座位保留待查。')
 for(let line of notes){let el=document.createElement('p');el.textContent=line;$('notes77').append(el)}
-if(skipped.length)add('p','未能可靠讀取，已略過 '+skipped.join('、')+'。','warn77')
+if(skipped.length)log34('PARTIAL');if(skipped.length)add('p','未能可靠讀取，已略過 '+skipped.join('、')+'。','warn77')
 add('p','符合條件的組合有 '+total.toLocaleString('en-US')+' 種。')
-add('p','已套用 '+shown.length+' 張身分、'+(notes.length-skipped.length)+' 條證詞。下一張截圖會重新計算。')
+add('p','已辨識 '+shown.length+' 張身分、'+(notes.length-skipped.length)+' 條證詞'+(conditional?'（含 1 條另行試算）':'')+'。下一張截圖會重新計算。')
 }
 
 async function readBoard(engine,src,b,j){
@@ -532,20 +645,27 @@ try{
 worker??=Tesseract.createWorker('chi_tra',1,{workerPath:new URL('worker.min.js',location.href).href,corePath:new URL('tesseract-core-lstm.wasm.js',location.href).href,langPath:new URL('.',location.href).href.slice(0,-1),cacheMethod:'none',gzip:false,workerBlobURL:false})
 let timer;let engine=await Promise.race([worker,new Promise((_,reject)=>timer=setTimeout(reject,45000))]);clearTimeout(timer);if(j!==job)return;
 if(x===0&&y===0&&w===cv.width&&h===cv.height){let reader=document.createElement('canvas')
-if(Math.abs(w/h-707/1536)>.017){processing77('這張圖片的比例不支援自動定位，請選擇原始直式 遊戲截圖。');return}
+$('status').textContent='正在定位進度條與牌框…'
 reader.width=707;reader.height=1536
-let rc=reader.getContext('2d');rc.drawImage(cv,0,0,707,1536)
-let src=rc.getImageData(0,0,707,1536),b=scanBoard(src)
-let daily=dailyCells(src)
+let rc=reader.getContext('2d'),src,b,daily
+let frames=Math.abs(w/h-707/1536)<=.017?[[0,0,w,h]]:[]
+for(let pass=0;pass<2;pass++){
+if(pass)frames=frame34(cv)
+for(let rect of frames){
+rc.clearRect(0,0,707,1536);rc.drawImage(cv,...rect,0,0,707,1536)
+src=rc.getImageData(0,0,707,1536);b=scanBoard(src);daily=dailyCells(src)
 if(!daily&&!regularAligned(src,b)){
 let aligned=alignCards(src,reader)
 if(aligned){src=aligned;daily=dailyCells(src);b=scanBoard(src)}}
+if(daily||b?.found===24)break}
+if(daily||b?.found===24)break}
 if(daily){await daily77(engine,src,daily,j);return}
-if(b&&b.found===24&&await Promise.race([readBoard(engine,src,b,j),new Promise((_,reject)=>timer=setTimeout(reject,90000))])){clearTimeout(timer);return}clearTimeout(timer);if(j===job)processing77('沒有辨識到完整牌面。請使用含進度條、所有卡牌的遊戲原圖。支援 4 × 6 和 6 × 7。');return}
+if(b?.found===24)reportCells=24;else reportCells=b?.found||0;
+if(b&&b.found===24&&await Promise.race([readBoard(engine,src,b,j),new Promise((_,reject)=>timer=setTimeout(reject,90000))])){clearTimeout(timer);return}clearTimeout(timer);if(j===job){await visible34(engine,tmp,j);if(j===job)log34('FRAME')}return}
 let {data}=await Promise.race([engine.recognize(tmp),new Promise((_,reject)=>timer=setTimeout(reject,60000))]);clearTimeout(timer);if(j!==job)return
 $('raw').value=data.text.trim();$('status').textContent=data.text.trim()?'已讀取文字，請至證詞推理核對。':'未讀到文字，請框選一句或手動填寫。';parse()
 }catch{if(j!==job)return;worker=null;if(j===job){job++;processing77('辨識未完成，請檢查網路或重新選圖。')}}}
-$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;$('remove').click();processing77('正在載入圖片…');let upload=++job;e.target.value='';let im=new Image();im.src=URL.createObjectURL(f);try{await im.decode();if(upload!==job)return;img=im;let scale=Math.min(1,3000/Math.max(img.width,img.height));cv.width=img.width*scale;cv.height=img.height*scale;cv.style.width='min(100%, '+(50*cv.width/cv.height)+'vh)';$('scan').hidden=false;$('all').click()}catch{if(upload!==job)return;$('status').textContent='圖片無法開啟，請改用 PNG 或 JPEG。'}finally{URL.revokeObjectURL(im.src)}}
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;reportCode='';reportCells=0;if(!pending.length)feedback34('');$('remove').click();processing77('正在載入圖片…');let upload=++job;e.target.value='';let im=new Image();im.src=URL.createObjectURL(f);try{await im.decode();if(upload!==job)return;img=im;let scale=Math.min(1,3000/Math.max(img.width,img.height));cv.width=img.width*scale;cv.height=img.height*scale;cv.style.width='min(100%, '+(50*cv.width/cv.height)+'vh)';$('scan').hidden=false;$('all').click()}catch{if(upload!==job)return;log34('DECODE');$('status').textContent='圖片無法開啟，請改用 PNG 或 JPEG。'}finally{URL.revokeObjectURL(im.src)}}
 $('all').onclick=()=>{processing77('正在開始辨識…');draw();recognize(0,0,cv.width,cv.height)}
 function point(e){let b=cv.getBoundingClientRect();return [Math.min(cv.width,Math.max(0,(e.clientX-b.left)*cv.width/b.width)),Math.min(cv.height,Math.max(0,(e.clientY-b.top)*cv.height/b.height))]}
 cv.onpointerdown=e=>{start=point(e);cv.setPointerCapture(e.pointerId)}
@@ -554,9 +674,67 @@ cv.onpointercancel=()=>{start=null;if(img)draw()};cv.onpointerup=e=>{if(!start)r
 $('remove').onclick=()=>{if($('tool77').hidden){$('tool77').hidden=false;render()}discard();$('roles').value='';$('reading').textContent='';$('found').replaceChildren();job++;start=null;img=null;cv.width=1;$('scan').hidden=true;$('raw').value=$('targets').value=$('status').textContent=''}
 function reset(d){$('tool77').hidden=false;$('notes77').replaceChildren();$('details77').open=false;save();$('remove').click();seat=1;s=d?{n:6,cols:3,k:2,ids:{1:-1,3:-1},clues:[{a:1,r:0,t:[2,3],o:0,c:1},{a:3,r:0,t:[4,5],o:0,c:0}]}:fresh();$('rule').selectedIndex=$('op').selectedIndex=0;$('op').onchange();$('count').value=1;$('error').textContent=$('hint').textContent='';tab(0);render()}
 $('demo').onclick=$('try').onclick=()=>reset(true);$('clearAll').onclick=()=>reset(false);render()
-if('serviceWorker' in navigator){
+const hub='https://wolf77-reports.briny-chime-0625.chatgpt.site',privateMode=location.origin===hub
+let reportCells=0,pending=[],busy34=false,reportCode='',handled34=-1
+try{pending=JSON.parse(localStorage.getItem('wolf77-pending34')||'[]').filter(v=>v&&v.version==='3.4').slice(-20)}catch{}
+function stash34(){try{localStorage.setItem('wolf77-pending34',JSON.stringify(pending))}catch{}}
+function feedback34(msg){$('receipt').textContent=msg}
+function diagnostic34(code){
+return {version:'3.4',width:img?.naturalWidth||0,height:img?.naturalHeight||0,cells:reportCells,code}}
+async function send34(){
+if(busy34||!pending.length)return
+busy34=true
+try{
+while(pending.length){
+let item=pending[0],ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8500)
+try{
+let response=await fetch(hub+'/report',{method:'POST',credentials:'include',redirect:'error',referrerPolicy:'no-referrer',signal:ctrl.signal,headers:{'Content-Type':'text/plain'},body:JSON.stringify(item)})
+if(!response.ok||!(await response.json()).accepted)throw Error()
+if(pending[0]===item)pending.shift()
+stash34()
+}finally{clearTimeout(timer)}}
+feedback34('私人後台已收到回報。未傳送圖片或證詞。')
+}catch{feedback34('尚未送達，待送 '+pending.length+' 筆。連線後會重試。若瀏覽器限制跨站登入，請使用私人版。')}
+finally{busy34=false}}
+function log34(code,manual=false){
+reportCode=code
+if(!manual&&handled34===job)return
+if(!manual)handled34=job
+if(!manual&&!$('autoReport').checked){feedback34('已完成自動重試。可按「回報錯誤」送出診斷。');return}
+let d=diagnostic34(code)
+if(!pending.some(t=>JSON.stringify(d)===JSON.stringify(t)))pending.push(d)
+pending=pending.slice(-20);stash34();feedback34('正在傳送診斷…');send34()}
+$('report').onclick=()=>log34(reportCode||'MANUAL',true)
+$('autoReport').checked=privateMode
+try{if(localStorage.wolf77auto!==undefined)$('autoReport').checked=localStorage.wolf77auto==='1'}catch{}
+$('autoReport').onchange=()=>{try{localStorage.wolf77auto=$('autoReport').checked?'1':'0'}catch{}}
+$('privateLink').href=privateMode?'/history':hub+'/'
+$('privateLink').textContent=privateMode?'私人回報紀錄':'開啟私人版'
+if(privateMode)$('state').textContent='私人版'
+$('clearQueue').onclick=()=>{pending=[];stash34();feedback34('待送清單已清空。')}
+let lastCheck=0
+async function check34(manual=false){
+if(!manual&&Date.now()-lastCheck<60000)return
+lastCheck=Date.now()
+try{
+let result=await fetch('./index.html?check='+lastCheck,{cache:'no-store'})
+if(!result.ok)throw Error()
+let version=(await result.text()).match(/app\.js\?v=(\d+)/)?.[1]
+if(!version)throw Error()
+if(+version>34){let url=new URL('./?v='+version,location.href)
+if(!img)location.replace(url)
+else{$('refresh34').href=url.href;$('refresh34').hidden=false}}
+else if(manual)$('checkMsg').textContent='已是 3.4 版。'
+}catch{if(manual)$('checkMsg').textContent='尚未確認新版，請檢查網路。'}}
+$('check34').onclick=()=>check34(true)
+addEventListener('online',()=>{send34();check34()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){send34();check34()}})
+if(pending.length)send34()
+check34()
+
+if(!privateMode&&'serviceWorker' in navigator){
 async function cacheStatus(){
-try{let c=await caches.open('wolf-77-33');if(await c.match('./app.js?v=33'))$('state').textContent='● 已快取'}catch{}}
+try{let c=await caches.open('wolf-77-34');if(await c.match('./app.js?v=34'))$('state').textContent='● 已快取'}catch{}}
 navigator.serviceWorker.addEventListener('controllerchange',cacheStatus)
 navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(cacheStatus).catch(()=>{})
 }
