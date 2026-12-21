@@ -1,3 +1,48 @@
+// Match repeated card edges. Leave the header in place for the independent progress check.
+function alignCards(src,canvas){
+const cols=new Uint16Array(707),rows=new Uint16Array(1536)
+for(let y=205;y<1350;y++)for(let x=0;x<707;x++){
+let p=4*(707*y+x)
+if(src.data[p]<52&&src.data[p+1]<48&&src.data[p+2]<75){cols[x]++;rows[y]++}}
+function fit(data,n,span,ratio,min,max,required){
+let best=null
+for(let d=min;d<=max;d+=.5){
+let len=(n-1+ratio)*d
+for(let start=span[0];start+len<span[1];start++){
+if(data[start]<required)continue
+let sum=0,count=0
+for(let i=0;i<n;i++)for(let edge of [0,ratio]){
+let pos=Math.round(start+(i+edge)*d)
+let score=Math.max(data[pos],data[pos-1]*.97,data[pos+1]*.97)
+sum+=score;if(score>=required)count++}
+if(count>=n*2-1&&(!best||sum>best.sum))best={sum,d,start}
+}}
+return best}
+for(let [nx,ny,x0,y0,dx,dy] of [[6,7,7.4,246,116.6,153],[4,6,99,343,121,158.7]]){
+let fx=fit(cols,nx,[1,706],.926,74,Math.min(160,707/nx+1),375)
+if(!fx)continue
+let fy=fit(rows,ny,[175,1375],.92,Math.round(fx.d*1.27),Math.ceil(fx.d*1.36),fx.d*nx*.47)
+if(!fy)continue
+let tmp=document.createElement('canvas');tmp.width=707;tmp.height=1536
+let c=tmp.getContext('2d');c.drawImage(canvas,0,0)
+if(Math.abs(fx.d-dx)<.6&&Math.abs(fy.d-dy)<.6){
+let shiftX=fx.start-(nx===6?8:99),shiftY=fy.start-(y0+1)
+c.drawImage(canvas,0,y0+shiftY,707,Math.ceil(dy*ny),-shiftX,y0,707,Math.ceil(dy*ny))
+}else
+c.drawImage(canvas,fx.start,fy.start,fx.d*(nx-.07),fy.d*(ny-.08),x0,y0,dx*(nx-.07),dy*(ny-.08))
+return c.getImageData(0,0,707,1536)}
+}
+function regularAligned(src,b){
+if(b?.found!==24)return false
+if(b.panels[0]?.rect[2]!==105)return true
+let valid=0
+for(let r=0;r<6;r++){
+let y=Math.round(343+r*158.7)
+for(let dy=-2;dy<=2;dy++){
+let n=0
+for(let x=100;x<573;x++)if(src.data[4*((y+dy)*707+x)+1]<45)n++
+if(n>250){valid++;break}}}
+return valid>=5}
 function ink(src,x,y){
 let i=(Math.floor(y*src.height/1536)*src.width+Math.floor(x*src.width/707))*4
 return Math.min(src.data[i],src.data[i+1],src.data[i+2])
@@ -119,6 +164,43 @@ function addressNumber(i){return s.cols===4&&/^[A-D][1-6]$/i.test(i)?4*(Number(i
 function addresses(numbers){return numbers.map(addr).join('、')}
 function imagePart(src,rect,factor,t){
 let p=cropPixels(src,rect,factor,t),canvas=document.createElement('canvas');canvas.width=p.width;canvas.height=p.height;canvas.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0);return canvas}
+const dailyRoles=[[0.014, 0.012, 0.004, 0.004, 0.008, 0.014, 0.007, 0.01, 0.008, 0.007, 0.0, 0.093, 0.057, 0.063, 0.14, 0.096, 0.076, 0.345, 0.111, 0.0, 0.0, 0.122, 0.094, 0.172, 0.115, 0.081, 0.245, 0.436, 0.208, 0.0, 0.0, 0.122, 0.14, 0.106, 0.223, 0.162, 0.115, 0.336, 0.074, 0.0, 0.0, 0.106, 0.061, 0.069, 0.15, 0.0, 0.221, 0.251, 0.212, 0.0], [0.028, 0.028, 0.031, 0.027, 0.028, 0.024, 0.027, 0.029, 0.029, 0.031, 0.0, 0.095, 0.211, 0.205, 0.172, 0.0, 0.0, 0.111, 0.0, 0.0, 0.0, 0.125, 0.188, 0.39, 0.315, 0.0, 0.003, 0.323, 0.0, 0.0, 0.0, 0.103, 0.222, 0.315, 0.214, 0.0, 0.186, 0.14, 0.077, 0.0, 0.0, 0.048, 0.161, 0.239, 0.203, 0.074, 0.098, 0.0, 0.199, 0.0], [0.03, 0.025, 0.027, 0.032, 0.028, 0.029, 0.029, 0.027, 0.033, 0.031, 0.0, 0.081, 0.29, 0.204, 0.256, 0.001, 0.0, 0.137, 0.0, 0.0, 0.0, 0.103, 0.362, 0.164, 0.161, 0.089, 0.226, 0.385, 0.214, 0.025, 0.0, 0.102, 0.288, 0.239, 0.189, 0.003, 0.0, 0.175, 0.0, 0.0, 0.0, 0.07, 0.198, 0.095, 0.17, 0.005, 0.045, 0.158, 0.04, 0.0], [0.018, 0.02, 0.018, 0.014, 0.02, 0.02, 0.014, 0.014, 0.013, 0.018, 0.013, 0.006, 0.179, 0.181, 0.159, 0.007, 0.161, 0.221, 0.116, 0.02, 0.01, 0.019, 0.25, 0.09, 0.28, 0.029, 0.264, 0.351, 0.216, 0.038, 0.011, 0.03, 0.197, 0.049, 0.189, 0.012, 0.239, 0.39, 0.135, 0.011, 0.012, 0.013, 0.04, 0.079, 0.158, 0.004, 0.14, 0.154, 0.212, 0.019], [0.019, 0.018, 0.018, 0.019, 0.018, 0.018, 0.016, 0.016, 0.016, 0.018, 0.014, 0.037, 0.229, 0.072, 0.233, 0.044, 0.205, 0.141, 0.208, 0.01, 0.014, 0.052, 0.393, 0.114, 0.253, 0.059, 0.222, 0.237, 0.132, 0.008, 0.014, 0.089, 0.272, 0.064, 0.184, 0.051, 0.224, 0.259, 0.168, 0.021, 0.014, 0.008, 0.119, 0.038, 0.168, 0.033, 0.223, 0.059, 0.216, 0.035]]
+function dailyRole(src,p){
+let vec=[]
+for(let y=125;y<135;y+=2)for(let x=44;x<64;x+=2){
+let sum=0
+for(let u=0;u<2;u++)for(let v=0;v<2;v++){
+let i=4*((p.y+y+v)*707+p.x+x+u)
+sum+=Math.max(0,(src.data[i]+src.data[i+1]+src.data[i+2])/3-90)}
+vec.push(sum)}
+let norm=Math.hypot(...vec)||1
+let scores=dailyRoles.map(w=>w.reduce((a,b,i)=>a+b*vec[i],0)/norm)
+let [top,second]=[...scores].sort((a,b)=>b-a)
+return top>=.89&&top-second>.05?['囚徒','獵人','騎士','守衛','村民'][scores.indexOf(top)]:''
+}
+// Count compatible assignments without enumerating 2^37 boards.
+function countDaily(free,bad,k,eq,knights){
+let weight=p=>!eq?0:p.i%6===eq[0]?1:eq.includes(p.i%6)?-1:0
+let counts=new Map()
+function rec(i,left,balance,riders){
+if(left<0||left>free.length-i||riders<0)return 0
+if(i===free.length)return Number(!balance&&!left&&!riders)
+let key=[i,left,balance,riders].join(',')
+if(counts.has(key))return counts.get(key).count
+let p=free[i],next=[i+1,left-1,balance+weight(p),riders-Number(knights.has(p))]
+let stay=[i+1,left,balance,riders],wins=rec(...next),count=wins+rec(...stay)
+counts.set(key,{i,next,stay,wins,count,ways:0});return count}
+let start=[0,k,[...bad].reduce((n,p)=>n+weight(p),0),knights.size?1-[...bad].filter(p=>knights.has(p)).length:0]
+let total=rec(...start),hits=new Map(free.map(p=>[p,0]))
+if(total&&free.length){
+counts.get(start.join(',')).ways=1
+for(let s of [...counts.values()].sort((a,b)=>a.i-b.i)){
+if(!s.count||!s.ways)continue
+let p=free[s.i];hits.set(p,hits.get(p)+s.ways*s.wins)
+for(let next of [s.next,s.stay]){let t=counts.get(next.join(','));if(t)t.ways+=s.ways}
+}}
+return {total,hits}}
+
 function dailyCells(src){
 let cells=[],borders=0
 for(let i=0;i<42;i++){
@@ -150,6 +232,8 @@ if(verified&&k!=null)break}
 if(j!==job)return
 if(!verified||k==null||k>active.length-shown.length){processing77('每日挑戰 ｜ 已定位 '+active.length+' 張牌、'+shown.length+' 張翻牌，無法確認進度或剩餘狼數。');return}
 let good=new Set(shown.filter(p=>!p.wolf)),bad=new Set(known),notes=[],skipped=[]
+let eq=null,knights=new Set()
+for(let p of active)p.role=dailyRole(src,p)
 for(let p of shown){
 if(j!==job)return
 if(p.wolf)continue
@@ -158,19 +242,41 @@ let line='',rule='',matches=[]
 for(let [f,t] of [[3,165],[2,145],[4,180],[3,115],[2,210]]){
 let v=await read([p.x+4,p.y+70,101,56],f,t)
 if(!line)line=v
-v=v.replace(/狠人/g,'狼人').replace(/[，。,.、]/g,'')
+v=v.replace(/狠和?人/g,'狼人').replace(/[，。,.、]/g,'')
+if(/我什麼都不知道/.test(v)){rule='沒有額外線索';line=v;break}
+let left=v.match(/每個位於空格([左右])邊的都是好人/)
+if(left){
+let d=left[1]==='左'?-1:1
+matches=cells.filter(t=>t.empty&&t.i%6+d>=0&&t.i%6+d<6).map(t=>cells[t.i+d])
+rule='空格'+left[1]+'側相鄰座位都是好人';line=v;break}
+if(/囚徒他不是狼人/.test(v)){
+let prisoners=active.filter(t=>t.role==='囚徒')
+if(prisoners.length===1){matches=prisoners;rule='唯一囚徒是好人';line=v;break}}
+if(/所有的獵人都是好人/.test(v)){
+let hunters=active.filter(t=>t.role==='獵人')
+if(hunters.length){matches=hunters;rule='獵人都是好人';line=v;break}}
+if(/有1匹[狼狠]混進了騎士隊伍中/.test(v)){
+let riders=active.filter(t=>t.role==='騎士')
+if(riders.length>=2){knights=new Set(riders);rule=riders.map(t=>t.name).join('、')+' 中有 1 狼';line=v;break}}
+let e=v.match(/列中的狼人數量等於([A-F])和([A-F])[行列]的.和/)
+if(e){
+let cols=[p.i%6,'ABCDEF'.indexOf(e[1]),'ABCDEF'.indexOf(e[2])]
+if(new Set(cols).size===3&&!eq){eq=cols;rule='本欄狼數等於 '+e[1]+'、'+e[2]+' 兩欄合計';line=v;break}}
 if(/狼[人入]不在最/.test(v)&&/頂部或[者著]?底部/.test(v)&&!v.includes('橫行')){
 matches=[cells[p.i%6],cells[36+p.i%6]];rule='同欄最上與最下方不是狼';line=v;break}
 if(/狼[人入]不在最/.test(v)&&/左[邊边]或[者著]?最右./.test(v)&&!v.includes('豎列')){
 let a=p.i-p.i%6;matches=[cells[a],cells[a+5]];rule='同排最左與最右方不是狼';line=v;break}
 }
 if(!rule)skipped.push(p.name)
+if(matches.length)rule+=' '+matches.filter(t=>!t.empty).map(t=>t.name).join('、')
 for(let m of matches)if(!m.empty)good.add(m)
 notes.push(p.name+' ｜ '+(line||'無法讀取')+' ｜ '+(rule||'略過'))}
 if(j!==job)return
 let free=active.filter(p=>!good.has(p)&&!bad.has(p))
 if(k>free.length||known.some(p=>good.has(p))){processing77('每日挑戰 ｜ 線索互相矛盾，暫停推薦。');return}
-if(!k||k===free.length)free.forEach(p=>(k?bad:good).add(p))
+let {total,hits}=countDaily(free,bad,k,eq,knights)
+if(!total){processing77('每日挑戰 ｜ 證詞與狼數矛盾，暫停推薦。');return}
+for(let [p,h] of hits){if(h===total)bad.add(p);if(!h)good.add(p)}
 let ws=active.filter(p=>bad.has(p)&&!p.open),gs=active.filter(p=>good.has(p)&&!p.open)
 let names=arr=>arr.map(p=>p.name).join('、')||'無'
 let box=$('decision'),add=(tag,t,c='')=>{let a=document.createElement(tag);a.className=c;a.textContent=t;box.append(a);return a}
@@ -180,15 +286,17 @@ let first=ws[0]||gs[0]
 add('h2',first?'點 '+first.name+'　'+(ws.length?'狼人':'好人'):shown.length===active.length?'全部翻牌完成':'還沒有可確定的新座位',first?(ws.length?'wolfText':'safeText'):'')
 add('div','新找到的狼人　'+names(ws),'wolfText')
 add('div','新找到的好人　'+names(gs),'safeText')
+if(knights.size)add('p','騎士 '+[...knights].map(t=>t.name).join('、')+' 中有 1 狼。')
 let grid=add('section','','dailyGrid')
 for(let p of cells){
 let el=document.createElement('div'),state=p.empty?'空位':bad.has(p)?'狼人':good.has(p)?'好人':'待查'
 el.className=p.empty?'hole':bad.has(p)?'wolfText':good.has(p)?'safeText':''
 el.textContent=p.empty?'／':p.name+(p.open?'◆':'')
 let sub=document.createElement('small');sub.textContent=state;el.append(sub);grid.append(el)}
-add('p','◆ 已翻牌　／ 空位　｜　每日挑戰目前只解析橫排與直欄兩端排除證詞。')
+add('p','◆ 已翻牌　／ 空位　｜　依已辨識的職業與證詞推算，未確定的座位保留待查。')
 for(let line of notes){let el=document.createElement('p');el.textContent=line;$('notes77').append(el)}
 if(skipped.length)add('p','未能可靠讀取，已略過 '+skipped.join('、')+'。','warn77')
+add('p','符合條件的組合有 '+total.toLocaleString('en-US')+' 種。')
 add('p','已套用 '+shown.length+' 張身分、'+(notes.length-skipped.length)+' 條證詞。下一張截圖會重新計算。')
 }
 
@@ -428,12 +536,16 @@ if(Math.abs(w/h-707/1536)>.017){processing77('這張圖片的比例不支援自�
 reader.width=707;reader.height=1536
 let rc=reader.getContext('2d');rc.drawImage(cv,0,0,707,1536)
 let src=rc.getImageData(0,0,707,1536),b=scanBoard(src)
-let daily=dailyCells(src);if(daily){await daily77(engine,src,daily,j);return}
-if(b&&b.found===24&&await Promise.race([readBoard(engine,src,b,j),new Promise((_,reject)=>timer=setTimeout(reject,90000))])){clearTimeout(timer);return}clearTimeout(timer);if(j===job)processing77('沒有辨識到完整牌面，目前支援直式 4 × 6 和每日挑戰 6 × 7。');return}
+let daily=dailyCells(src)
+if(!daily&&!regularAligned(src,b)){
+let aligned=alignCards(src,reader)
+if(aligned){src=aligned;daily=dailyCells(src);b=scanBoard(src)}}
+if(daily){await daily77(engine,src,daily,j);return}
+if(b&&b.found===24&&await Promise.race([readBoard(engine,src,b,j),new Promise((_,reject)=>timer=setTimeout(reject,90000))])){clearTimeout(timer);return}clearTimeout(timer);if(j===job)processing77('沒有辨識到完整牌面。請使用含進度條、所有卡牌的遊戲原圖。支援 4 × 6 和 6 × 7。');return}
 let {data}=await Promise.race([engine.recognize(tmp),new Promise((_,reject)=>timer=setTimeout(reject,60000))]);clearTimeout(timer);if(j!==job)return
 $('raw').value=data.text.trim();$('status').textContent=data.text.trim()?'已讀取文字，請至證詞推理核對。':'未讀到文字，請框選一句或手動填寫。';parse()
 }catch{if(j!==job)return;worker=null;if(j===job){job++;processing77('辨識未完成，請檢查網路或重新選圖。')}}}
-$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;$('remove').click();processing77('正在載入圖片…');let upload=++job;e.target.value='';let im=new Image();im.src=URL.createObjectURL(f);try{await im.decode();if(upload!==job)return;img=im;let scale=Math.min(1,3000/Math.max(img.width,img.height));cv.width=img.width*scale;cv.height=img.height*scale;cv.style.width='min(100%, '+(50*cv.width/cv.height)+'vh)';$('scan').hidden=false;$('all').click()}catch{$('status').textContent='圖片無法開啟，請改用 PNG 或 JPEG。'}finally{URL.revokeObjectURL(im.src)}}
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;$('remove').click();processing77('正在載入圖片…');let upload=++job;e.target.value='';let im=new Image();im.src=URL.createObjectURL(f);try{await im.decode();if(upload!==job)return;img=im;let scale=Math.min(1,3000/Math.max(img.width,img.height));cv.width=img.width*scale;cv.height=img.height*scale;cv.style.width='min(100%, '+(50*cv.width/cv.height)+'vh)';$('scan').hidden=false;$('all').click()}catch{if(upload!==job)return;$('status').textContent='圖片無法開啟，請改用 PNG 或 JPEG。'}finally{URL.revokeObjectURL(im.src)}}
 $('all').onclick=()=>{processing77('正在開始辨識…');draw();recognize(0,0,cv.width,cv.height)}
 function point(e){let b=cv.getBoundingClientRect();return [Math.min(cv.width,Math.max(0,(e.clientX-b.left)*cv.width/b.width)),Math.min(cv.height,Math.max(0,(e.clientY-b.top)*cv.height/b.height))]}
 cv.onpointerdown=e=>{start=point(e);cv.setPointerCapture(e.pointerId)}
@@ -444,7 +556,7 @@ function reset(d){$('tool77').hidden=false;$('notes77').replaceChildren();$('det
 $('demo').onclick=$('try').onclick=()=>reset(true);$('clearAll').onclick=()=>reset(false);render()
 if('serviceWorker' in navigator){
 async function cacheStatus(){
-try{let c=await caches.open('wolf-77-32');if(await c.match('./app.js?v=32'))$('state').textContent='● 已快取'}catch{}}
+try{let c=await caches.open('wolf-77-33');if(await c.match('./app.js?v=33'))$('state').textContent='● 已快取'}catch{}}
 navigator.serviceWorker.addEventListener('controllerchange',cacheStatus)
 navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(cacheStatus).catch(()=>{})
 }
